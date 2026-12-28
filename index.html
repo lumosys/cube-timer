@@ -72,7 +72,7 @@ main{touch-action:pan-y}
 #mode svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #toggle3d,#toggleFree3d{position:relative;display:grid;place-items:center}
 #toggle3d{margin-left:auto}
-#toggleFree3d{margin-left:auto}
+#toggleFree3d{margin-left:0}
 #toggleFree3d:not([hidden]) + #toggle3d{margin-left:0}
 :is(#toggle3d,#toggleFree3d)[aria-pressed="true"]{background:#a6efbb;color:#12211e}
 :is(#toggle3d,#toggleFree3d) > svg{width:27px;height:27px}
@@ -237,7 +237,7 @@ main{touch-action:pan-y}
 #practiceCSV{width:auto;height:32px;font:bold 14px system-ui;color:#a6efbb;padding:0 9px}
 #csvDialog button.session{text-align:center;margin-top:8px}
 #csvStatus{white-space:pre-wrap;overflow-wrap:anywhere}
-#legalOpen{font:600 14px system-ui;background:transparent;color:#b4c8ba;margin-right:auto}
+#legalOpen{font:600 14px system-ui;background:transparent;color:#b4c8ba;margin-right:0}
 #legalDialog{line-height:1.6;overflow-wrap:anywhere}
 #legalDialog pre{white-space:pre-wrap;font:12px/1.5 monospace;overflow-wrap:anywhere}
 #legalDialog a{color:#a6efbb}
@@ -271,8 +271,8 @@ main{touch-action:pan-y}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5 7 4v8l-7 4-7-4V9zm0 8v8M4 9l7 4 7-4M15 2a6 6 0 0 1 6 5m0-3v3h-3"/></svg>
       </button>
     </div>
-    <button id="siteMenuOpen" aria-haspopup="dialog" aria-label="サイトメニュー" title="サイトメニュー"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <button type="button" id="legalOpen"  aria-label="ライセンスとソースコード" title="ライセンスとソースコード">GPL</button>
+    <button id="siteMenuOpen" aria-haspopup="dialog" aria-label="サイトメニュー" title="サイトメニュー"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <button type="button" id="toggleFree3d" aria-label="キーボード練習（計測なし3D）" title="キーボード練習（計測なし3D）" aria-pressed="false" hidden></button>
     <button type="button" id="toggle3d" aria-label="3Dタイムアタック" aria-pressed="false" title="3Dタイムアタック"></button>
   </header>
@@ -332,7 +332,7 @@ main{touch-action:pan-y}
     <small id="play3dHint">キューブをタップで停止・下スワイプでキャンセル</small>
   </div>
 </div></main>
-<dialog id="siteMenu" aria-label="サイトメニュー"><form method="dialog"><header><strong>キューブタイマー</strong><button aria-label="閉じる">×</button></header></form><a href="manual.html">操作マニュアル</a><a href="privacy.html">プライバシーポリシー</a><a href="disclaimer.html">免責事項</a></dialog>
+<dialog id="siteMenu" aria-label="サイトメニュー"><form method="dialog"><header><strong>キューブタイマー</strong><button aria-label="閉じる">×</button></header></form><a target="_blank" rel="noopener" href="manual.html">操作マニュアル</a><a target="_blank" rel="noopener" href="privacy.html">プライバシーポリシー</a><a target="_blank" rel="noopener" href="disclaimer.html">免責事項</a></dialog>
 <dialog id="legalDialog" aria-labelledby="legalTitle">
   <header><strong id="legalTitle">ライセンスとソースコード</strong><button id="legalClose" aria-label="閉じる">×</button></header>
   <b>キューブタイマー</b><br>© 2026 Cube Timer contributors
