@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キューブタイマー｜操作ガイド</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:#101b19;color:#edf6f1;font:1rem/1.85 system-ui,"Yu Gothic",sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(1060px,92%);margin:auto}header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:22px 0}header{border-bottom:1px solid #345149;font-weight:700}svg{width:1.7em;height:1.7em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}header svg{width:2.2em;height:2.2em;margin-right:8px}
+a,summary{color:#a6efbb;text-underline-offset:4px}a:hover,summary:hover{color:white}main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:5%;align-items:start;padding-top:36px}
+nav{position:sticky;top:24px;display:grid;gap:4px}nav a{display:block;padding:9px 10px;text-decoration:none;color:#cee0da;border-radius:9px}nav a:hover,nav a[aria-current]{background:#244339;color:#baffcb}
+small,nav b,h2 span{color:#94e9b3;font:600 .84rem ui-monospace,monospace;letter-spacing:.08em}nav b,h2 span{margin-right:12px}
+h1,h2,h3{line-height:1.45;text-wrap:balance}h1{font-size:clamp(1.8rem,4vw,2.65rem);margin:8px 0 15px}h2{font-size:clamp(1.35rem,3vw,1.75rem);margin:0 0 18px}h3{font-size:1.1rem;margin:26px 0 8px;color:#b4f1c9}
+p{margin:8px 0 14px}p,li,td{color:#d5e5df}strong,b{color:#fff}section{padding:34px 0;border-bottom:1px solid #345149}section:first-child{padding-top:0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.cards div,aside,details{background:#192d28;padding:17px 19px;border-radius:14px}.cards h3{margin:0}.cards p{margin-bottom:0}
+aside{border-left:3px solid #a6efbb;margin-top:18px}ol,ul{padding-left:1.5em}li{padding:4px 0}li::marker{color:#a6efbb;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #345149}th{color:#a6efbb;background:#1b332d}td:first-child,th:first-child{white-space:nowrap}kbd,code{font:600 .94em ui-monospace,monospace;background:#29453c;padding:2px 5px;border-radius:5px;color:#e1ffeb}.keys :is(th,td){text-align:center;padding:8px 3px}.keys td{font-family:ui-monospace,monospace}
+summary{cursor:pointer;font-weight:bold}details{margin:10px 0}details p{margin-bottom:0}.badge{position:relative;display:inline-block}.badge svg+svg{position:absolute;left:-.3em;top:-.15em;width:1em;height:1em;background:#192d28;border-radius:50%}
+@media(max-width:800px){main{display:block;padding-top:18px}nav{position:static;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:26px}nav a{background:#192d28;font-size:.93rem;padding:9px 7px}nav b{margin-right:6px}header,footer{padding:14px 0}section{padding:26px 0}}
+@media(max-width:540px){.cards{grid-template-columns:1fr}td,th{padding:9px 5px}table{font-size:.92rem}header{font-size:.95rem}.cards div,aside,details{padding:14px}header svg{margin-right:3px}}
+@media print{body{background:white}body *{color:black!important;background:white!important}nav,footer{display:none}main{display:block}table,.cards,aside,details{break-inside:avoid}details::details-content{content-visibility:visible}}
+.siteLinks{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;font-size:14px;max-width:1060px;margin:auto;border-bottom:1px solid #345149}
+.siteLinks a{color:#a6efbb;text-underline-offset:4px}
+@media print{.siteLinks{display:none}}
+</style>
+<link rel="icon" href="cube-timer-icon.svg" type="image/svg+xml">
+<header id="top"><span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="#17251f" stroke-width="1" stroke-linejoin="round"><path fill="#f5dc59" d="m12 2 9 5-9 5-9-5z"/><path fill="#51c98a" d="M3 7l9 5v10l-9-5z"/><path fill="#f26461" d="m12 12 9-5v10l-9 5z"/><path fill="none" d="m3 12 9 5 9-5M7.5 9.5v10m9-10v10m-9-15 9 5m0-5-9 5"/></svg> キューブタイマー</span></header><div class="siteLinks" role="navigation" aria-label="サイト内リンク" style="width:92%"><a href="index.html">タイマー</a><a href="privacy.html">プライバシーポリシー</a><a href="disclaimer.html">免責事項</a></div>
+<main>
+<nav aria-label="目次">
+<a href="#start"><b>01</b>まずは計測</a>
+<a href="#attack"><b>02</b>タイムアタック</a>
+<a href="#practice"><b>03</b>手順の練習</a>
+<a href="#manage"><b>04</b>登録・分類</a>
+<a href="#cube"><b>05</b>3Dで回す</a>
+<a href="#keys"><b>06</b>フリック早見表</a>
+<a href="#history"><b>07</b>タイムの履歴</a>
+<a href="#csv"><b>08</b>手順のCSV</a>
+<a href="#offline"><b>09</b>GPL・端末で使う</a>
+<a href="#help"><b>10</b>困ったとき</a>
+</nav>
+<article>
+<section id="start">
+<small>01　/　操作ガイド</small>
+<h1>最初のタイムを測る</h1>
+<p>手元のキューブで測るときは、画面上部の <b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M10 2h4m-2 0v4.5m5.5 2 2-2M12 10v4l2 1"/></svg> タイムアタック</b>を選び、右上のカラーキューブを両方オフにします。画面内のキューブで試す場合は <a href="#cube">3Dで回す</a> へ。</p>
+<ol><li>揃ったキューブを、画面下のスクランブル（崩す手順）どおりに回します。右下の展開図をタップすると、拡大して配色を確認できます。</li>
+<li><b>Ready を0.35秒以上長押し</b>します。指を離すと計測が始まります。</li>
+<li>キューブを揃えたら、タイマー画面をタップして記録します。</li></ol>
+<div class="cards"><div><h3>スマホ</h3><p>開始　Ready を長押しして離す<br>停止　画面をタップ<br>取消　計測中に画面をスワイプ</p></div>
+<div><h3>PC</h3><p>開始　<kbd>Space</kbd> を長押しして離す<br>停止　<kbd>Space</kbd> を押す<br>取消　<kbd>Esc</kbd> を押す</p></div></div>
+<aside>PCではタップをクリック、フリックをマウスのドラッグに読み替えてください。計測中に別のタブやアプリへ移ると、計測はキャンセルされます。</aside>
+</section>
+<section id="attack"><h2><span>02</span>タイムアタック</h2>
+<p>上段には今のセッションの試行回数と各ベスト、その下には試行ごとの記録が並びます。記録一覧は上下にスクロールできます。</p>
+<h3>スクランブルを変える</h3>
+<table><thead><tr><th>操作する場所</th><th>操作と結果</th></tr></thead><tbody>
+<tr><td>回転記号の欄</td><td>タップで編集。記号の間や周囲の余白も使えます。</td></tr>
+<tr><td>同じ欄</td><td>0.7秒長押しで新しいスクランブルに変更。</td></tr>
+<tr><td>同じ欄</td><td>上へスワイプで1つ前、下へスワイプで1つ先へ。最新でさらに下へ動かすと新規作成。長い手順で欄がスクロールする場合は切り替わりません。</td></tr>
+<tr><td>記録の行</td><td>タップでそのときのスクランブルを呼び出し、Ready で再挑戦。</td></tr></tbody></table>
+<h3>セッションの名前と切り替え</h3>
+<ul><li><b>名前を変更</b>　試行回数の上にあるセッション名の右の鉛筆を押し、40文字以内で入力して「保存」を押します。同じ名前は使えません。</li>
+<li><b>新しく作る</b>　鉛筆の左にある一覧ボタンを押して「＋ 新規セッション」を選び、名前を保存します。以前の記録は元のセッションに残ります。</li>
+<li><b>切り替える</b>　鉛筆の左にある一覧ボタンを押して一覧から選ぶと、そのセッションの集計に戻り、続きから記録できます。再読み込み後も選択は維持されます。</li></ul>
+
+<h3>ao5 と ao12 の読み方</h3>
+<p>各行の時点で直近5回または12回から、最速と最遅を1回ずつ除いた平均です。たとえば 10、11、12、13、20 秒なら、ao5 は中央の3回の平均で <b>12.00 秒</b>です。DNF は最遅として扱い、対象内に2回以上あると平均も DNF になります。</p></section>
+<section id="practice"><h2><span>03</span>手順の練習</h2>
+<p>画面上部の <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5 7 4v8l-7 4-7-4V9zm0 8v8M4 9l7 4 7-4M15 2a6 6 0 0 1 6 5m0-3v3h-3"/></svg> 矢印付きキューブ</b>を選びます。まずは「セクシー」で検索して「右セクシー」を選んでみましょう。</p>
+<ol><li>名称の一部、分類、レベルで絞り込みます。候補が少ないときは<b>「非表示も表示」</b>にチェック。薄い色の行も選べます。</li>
+<li>手順名をタップし、下のスクランブルでキューブを崩します。練習の展開図は白が下です。</li>
+<li>答えは最初は隠れています。<b>スクランブル欄をタップ</b>すると手順が現れ、もう一度タップすると隠れます。展開図はタップで拡大できます。</li>
+<li>Ready で計測します。時計ボタンの上には、選択した手順の全体ベストが表示されます。時計を押すと、左に3D OFF、右に3D ONの回数とベストが並び、その下に過去のタイムが表示されます。DNFは回数に含め、ベストからは除きます。</li></ol>
+<p>初期状態では、基本手順（Trigger）16件とCross系のランダム出題9種目が用意されています。PLL・OLL・F2Lは分類だけが用意されています。<a href="#manage">＋から登録</a>するか、<a href="#csv">手順CSVを読み込んで</a>練習できます。</p>
+<h3>Cross のランダム出題</h3>
+<p>「非表示も表示」にチェックを入れ、分類を「Cross」にして、1個未完成、2個未完成（隣接・対面）、3個未完成から選びます。白クロスを完成させたら終了です。答えを開くと最短手順と手数を確認できます。</p>
+<p>X-Cross は白クロスと指定のF2Lペアを、Double X-Cross は白クロスと指定の2ペアを揃えます。FR は右前、FL は左前、BR は右奥、BL は左奥です。</p></section>
+<section id="manage"><h2><span>04</span>手順の登録・分類</h2>
+<h3>自分の手順を追加する</h3>
+<ol><li>練習一覧の <b>＋</b> を押し、名称・分類・レベルを設定します。</li>
+<li>「練習したい手順」を開き、<a href="#keys">フリック入力</a>で回転記号を入れて ✓ で確定します。</li>
+<li>「手順の逆で作成」でスクランブルを作ります。空欄のままでも保存時に自動作成されます。別の崩し方を使う場合は直接入力できます。</li>
+<li>展開図と確認メッセージを見て「保存」を押します。既存の手順は行の <b>⋯ → 編集</b> から変更できます。</li></ol>
+<h3>分類を追加・変更・削除する</h3>
+<p>手順の追加・編集画面で、分類の横の<b>「＋ 追加・管理」</b>を開きます。編集・削除できるのは自分で追加した分類です。</p>
+<ul><li><b>追加</b>　分類名を入力し「追加」を押します。</li><li><b>編集</b>　対象の「編集」を押し、新しい名前を入力して「変更」。その分類の全手順に新しい名前が反映されます。</li>
+<li><b>削除</b>　新規登録の候補から外れます。登録済みの手順には元の分類名が残り、その名前で検索できます。</li></ul>
+<h3>複数の手順を整理する</h3>
+<p>左のチェックで対象を選び、目のアイコンで表示、斜線付きの目で非表示にします。件数横のチェックで検索結果をまとめて選べます。1件ずつ操作する場合は行の「⋯」を開きます。</p>
+<aside><b>手順の削除は慎重に。</b> ゴミ箱で選択した手順を削除すると、その練習記録も消えます。ランダム出題は削除対象から除外されます。一時的に一覧から外すなら非表示を使いましょう。</aside></section>
+<section id="cube"><h2><span>05</span>3Dで回す</h2>
+<p>タイムアタックと練習のどちらでも、右上のカラーキューブから選べます。緑色の背景が選択中の目印です。</p>
+<div class="cards"><div><h3><svg viewBox="0 0 24 24" aria-hidden="true" stroke="#17251f" stroke-width="1" stroke-linejoin="round"><path fill="#f5dc59" d="m12 2 9 5-9 5-9-5z"/><path fill="#51c98a" d="M3 7l9 5v10l-9-5z"/><path fill="#f26461" d="m12 12 9-5v10l-9 5z"/><path fill="none" d="m3 12 9 5 9-5M7.5 9.5v10m9-10v10m-9-15 9 5m0-5-9 5"/></svg>　計測なし</h3><p>「練習」をタップするとすぐに回せます。キューブをタップして終了します。記録は残りません。</p></div>
+<div><h3><span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="#17251f" stroke-width="1" stroke-linejoin="round"><path fill="#f5dc59" d="m12 2 9 5-9 5-9-5z"/><path fill="#51c98a" d="M3 7l9 5v10l-9-5z"/><path fill="#f26461" d="m12 12 9-5v10l-9 5z"/><path fill="none" d="m3 12 9 5 9-5M7.5 9.5v10m9-10v10m-9-15 9 5m0-5-9 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M10 2h4m-2 0v4.5m5.5 2 2-2M12 10v4l2 1"/></svg></span>　計測あり</h3><p>小さな時計付きのアイコンです。Ready を離すと、まずキューブを観察する時間が始まります。</p></div></div>
+<h3>計測なしで手順を見ながら練習する</h3>
+<p>練習モードでスクランブル欄をタップして手順を表示し、「練習」を押すと、キューブの上にも手順が表示されます。手順をタップすると隠れ、「タップで手順を表示」を押すと再び表示されます。終了するときはキューブ本体をタップします。</p>
+<h3>計測ありの流れ</h3>
+<ol><li><b>準備</b>　Ready または <kbd>Space</kbd> を0.35秒以上長押し。タイマーの下に全面が揃ったキューブが表示されます。</li>
+<li><b>インスペクション</b>　離すとスクランブルが反映されます。持ち替え（xyz）と目のキーで向きを確認できます。</li>
+<li><b>計測開始</b>　3Dキューブ本体をタップ、または <kbd>Space</kbd> を押します。面キーは開始後に使えます。</li>
+<li><b>停止</b>　揃えたら再びキューブをタップ、または <kbd>Space</kbd> を押します。取り消すときはキューブを下へスワイプするか <kbd>Esc</kbd> を押します。</li></ol>
+<table><thead><tr><th>観察時間</th><th>記録への影響</th></tr></thead><tbody><tr><td>15秒未満</td><td>加算なし</td></tr><tr><td>15秒〜17秒未満</td><td>+2 マークが付き、実測に2秒加算</td></tr><tr><td>17秒以上</td><td>タイムアタックは DNF（未完了）で強制終了。練習では計測を続けられますが、記録に DNF が付きます。</td></tr></tbody></table>
+</section>
+<section id="keys"><h2><span>06</span>フリック早見表</h2>
+<p>スクランブル編集と3D操作で共通です。キーを押して矢印の方向へ滑らせ、指を離します。PCでは左ボタンを押したままドラッグします。</p>
+<h3>面を回す</h3>
+<p>各面を正面から見て、記号だけなら時計回り、<code>′</code> 付きなら反時計回りです。表の「—」は割り当てなしです。</p>
+<table class="keys"><thead><tr><th>面キー</th><th>↑</th><th>↓</th><th>←</th><th>→</th></tr></thead><tbody>
+<tr><td>R 右</td><td>R</td><td>R′</td><td>—</td><td>—</td></tr>
+<tr><td>L 左</td><td>L′</td><td>L</td><td>—</td><td>—</td></tr>
+<tr><td>U 上</td><td>—</td><td>—</td><td>U</td><td>U′</td></tr>
+<tr><td>D 下</td><td>—</td><td>—</td><td>D′</td><td>D</td></tr>
+<tr><td>F 前</td><td>F′</td><td>F</td><td>F′</td><td>F</td></tr>
+<tr><td>B 奥</td><td>B′</td><td>B</td><td>B</td><td>B′</td></tr></tbody></table>
+<h3>回す量と層を変える</h3>
+<ul><li><b>180°</b>　同じ面を1回タップしてからフリック。例　R をタップ → 上で <code>R2</code></li>
+<li><b>270°</b>　2回タップしてからフリック。例　R を2回タップ → 上で <code>R3</code></li>
+<li><b>2層回し</b>　フリックした先で0.35秒長押しし、キーが小文字に変わったら指を離します。例　R を上にフリック → 長押しで <code>r</code></li></ul>
+<h3>持ち替え・中層回し</h3>
+<table class="keys"><thead><tr><th>キーと操作</th><th>↑</th><th>↓</th><th>←</th><th>→</th></tr></thead><tbody>
+<tr><td>xyz</td><td>x</td><td>x′</td><td>y</td><td>y′</td></tr>
+<tr><td>xyz 長押し</td><td>z</td><td>z′</td><td>z′</td><td>z</td></tr>
+<tr><td>MES</td><td>M′</td><td>M</td><td>E′</td><td>E</td></tr>
+<tr><td>MES 1タップ後</td><td>M′2</td><td>M2</td><td>E′2</td><td>E2</td></tr>
+<tr><td>MES 長押し</td><td>S′</td><td>S</td><td>S′</td><td>S</td></tr></tbody></table>
+<p>xyz を長押しして動かさずに離すと <code>z2</code>、MES なら <code>S2</code> です。MES の1タップ後は、すぐに同じキーをフリックしてください。</p>
+<h3>目のキーと編集用のボタン</h3>
+<p>3Dでは目のキーをフリックすると、一時的に視点が変わり、元に戻ります。編集中は展開図を確認できます。</p>
+<p>記号キーは左で <code>(</code>、タップで <code>/</code>、右で <code>)</code>。削除キーはタップで直前の入力を消し、0.7秒長押しで全消去します。✓ で確定、× で編集を取り消します。</p></section>
+<section id="history"><h2><span>07</span>タイムの履歴とCSV</h2>
+<p>タイムアタック画面左下の履歴ボタンでセッション一覧を開きます。開始日時を選ぶと、その回の全記録が表示されます。記録一覧・セッション履歴・練習履歴では、薄いキューブが3D OFF、鮮やかなキューブが3D ONの印です。</p>
+<table><thead><tr><th>開いている画面</th><th>ダウンロード・削除の対象</th></tr></thead><tbody><tr><td>セッション一覧</td><td>タイムアタックの全セッション</td></tr><tr><td>個別のセッション</td><td>開いているセッションのみ</td></tr></tbody></table>
+<p>ダウンロードボタンでCSVに保存します。実測タイム、ペナルティ反映後のタイム、平均、スクランブル、計測モードなどに加え、各行の最後にセッション名が入ります。練習モードの記録は別管理です。</p>
+<aside><b>記録は今使っているブラウザに保存されます。</b> スマホとPCの間では自動同期されません。ブラウザのサイトデータを消すと手順や記録も失われます。タイムアタックの記録CSVは閲覧・集計用で、読み戻せません。練習用の手順は、別の<a href="#csv">手順CSV</a>で移せます。</aside></section>
+<section id="csv"><h2><span>08</span>練習手順のCSV</h2>
+<p>別の端末やブラウザに手順を移すときは、練習モードの「手順を隠す」の横にある <b>CSV</b> を使います。</p>
+<h3>手順を保存する</h3>
+<ol><li>移行元で <b>CSV → CSVを保存（○件）</b> を押します。</li>
+<li>ダウンロードした <code>cube-practice-日付.csv</code> を保管します。別の端末で使う場合は、その端末にファイルをコピーします。</li></ol>
+<aside>検索やチェックの状態にかかわらず、<b>非表示を含むすべての固定手順</b>が対象です。ランダム出題・練習タイムの履歴・アプリの設定は含みません。</aside>
+<h3>手順を読み込む</h3>
+<ol><li>移行先の練習モードで <b>CSV → CSVを選択して読み込む</b> を押し、保存したファイルを選びます。</li>
+<li>ファイル名、追加件数、重複件数を確認します。追加前なら × で取り消せます。</li>
+<li><b>「○件を追加する」</b>を押します。既存の手順や記録は上書きされません。追加件数が0件の場合、追加ボタンは表示されません。</li></ol>
+<h3>重複の判定</h3>
+<p>分類と手順が同じ場合は、既存の手順を残します。同じCSV内では先の行を優先します。手順の半角括弧と空白は無視します。例えば <code>(R U) R′ U′</code> と <code>R U R′ U′</code> は同じ扱いですが、<code>R</code> と <code>r</code> は区別します。</p>
+<p><b>F2Lだけは名称の先頭2文字</b>で対象スロット（FR・FL・BR・BL）も区別します。例えば「FR 基本」と「FL 基本」は、手順が同じでも両方登録されます。先頭にスロットがない名称は、まとめて「指定なし」として判定します。</p>
+<p>名称やレベル、スクランブル、表示設定だけを変えても、重複する行は追加されません。変更は一覧の「⋯」から「編集」で行ってください。</p>
+<details><summary>CSVを自分で編集する場合</summary>
+<p>書き出したCSVをひな形にして、UTF-8・5MB以下で保存します。列の順番と見出しは変更しないでください。</p>
+<ul><li>分類・名称・レベル（初級／中級／上級）・手順は必須です。</li><li>スクランブルが空欄の場合は手順から自動作成します。</li><li>非表示は表示なら <code>0</code>、非表示なら <code>1</code>。F2L順は数字または空欄です。</li></ul></details></section>
+<section id="offline"><h2><span>09</span>GPLとオフライン利用</h2>
+<p>画面上部の <b>GPL</b> を押すと、ライセンスや使用しているライブラリの情報を確認できます。「GPL全文・配布元のライセンス表示」を開くと全文を読めます。</p>
+<p>公開版の画面上部にある三本線のメニューから、操作マニュアル、プライバシーポリシー、免責事項を開けます。</p><h3>端末に保存して使う</h3>
+<ol><li>タイマー画面で <b>GPL → ソースコードを保存（HTML）</b> を押します。</li>
+<li>保存した <code>cube-timer.html</code> をブラウザで直接開きます。タイマー本体はこの1ファイルで動作し、オフラインでも計測できます。</li>
+<li>練習手順も移す場合は、公開ページで保存した<a href="#csv">手順CSV</a>を、端末で開いたタイマーに読み込みます。</li></ol>
+<aside><b>保存したHTMLには個人の手順や履歴は含まれません。</b>公開ページと端末上のファイルは保存先が異なります。保存した版は自動更新されません。更新前に必要なデータを書き出してください。</aside>
+<p>スマホでファイルのプレビューだけが表示される場合は、ブラウザで開けるか確認してください。端末によっては、ローカルファイルでの実行や記録の保存が制限されます。</p></section>
+<section id="help"><h2><span>10</span>困ったとき</h2>
+<details><summary>CSVを読み込んでも手順が増えない</summary><p>「追加」と「重複」の件数を確認してください。追加後に見つからない場合は検索条件を外し、「非表示も表示」をオンにします。ファイル名が <code>cube-times-</code> で始まる場合はタイムの記録用です。練習モードのCSVボタンから保存したファイルを選んでください。</p></details>
+<details><summary>Ready が「練習」になっている</summary><p>計測なし3Dが有効です。時計付きキューブを押すと計測あり3Dに切り替わります。手元のキューブで測るには、緑色の背景が消えるまで選択中の3Dボタンをオフにします。</p></details>
+<details><summary>Space を押しても始まらない</summary><p>ダイアログを閉じ、入力欄やモードボタンからフォーカスを外すために画面の空白をクリックします。練習では先に手順を選択し、Space を0.35秒以上押してから離してください。</p></details>
+<details><summary>登録した手順が見つからない</summary><p>名称を空にし、分類とレベルを「すべて」に戻して「非表示も表示」にチェックします。別の端末で登録した場合は、登録時の端末とブラウザで開いてください。</p></details>
+<details><summary>練習中にスクランブル欄を押しても編集できない</summary><p>練習中のタップは答えの表示切替です。手順を変えるには一覧の「⋯」から「編集」を選びます。</p></details>
+</section>
+</article></main>
+<footer><a href="#top">↑ 目次に戻る</a></footer>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+function highlight(){
+  const current = links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= 100).pop() || links[0];
+  for(const a of links) if(a===current) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');
+}
+addEventListener('scroll',highlight,{passive:true});
+highlight();
+</script>
+</html>

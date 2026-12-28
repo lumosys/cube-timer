@@ -1,0 +1,4138 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>キューブタイマー</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgYXJpYS1oaWRkZW49InRydWUiIHN0cm9rZT0iIzE3MjUxZiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBmaWxsPSIjZjVkYzU5IiBkPSJtMTIgMiA5IDUtOSA1LTktNXoiLz48cGF0aCBmaWxsPSIjNTFjOThhIiBkPSJNMyA3bDkgNXYxMGwtOS01eiIvPjxwYXRoIGZpbGw9IiNmMjY0NjEiIGQ9Im0xMiAxMiA5LTV2MTBsLTkgNXoiLz48cGF0aCBmaWxsPSJub25lIiBkPSJtMyAxMiA5IDUgOS01TTcuNSA5LjV2MTBtOS0xMHYxMG0tOS0xNSA5IDVtMC01LTkgNSIvPjwvc3ZnPg==">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Cube Timer — Copyright (C) 2026 Cube Timer contributors
+     You may redistribute and modify this program under GNU GPL version 3
+     or any later version. Provided without warranty. See scrambleWorkerLicense
+     below for the license text and the original package notices. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b19;color:#eaf2ea;font:15px system-ui}main{max-width:480px;margin:auto;height:calc(1dvh * 100);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));position:relative;touch-action:none;user-select:none}header{display:flex;align-items:center;gap:6px;margin-bottom:10px}header strong{margin-right:auto}button{width:44px;height:44px;border:0;border-radius:12px;background:#20332c;color:inherit;font-size:22px;cursor:pointer}.grid{display:grid;grid-template-columns:22% repeat(3,26%);text-align:right;font-variant-numeric:tabular-nums;align-items:center}.grid>*{padding:0 9px}.grid>:first-child{text-align:left}.best{background:#1b2e26;border-radius:12px;padding:8px 0}.labels{font-size:11px;color:#b4c8ba}.totals{font-size:20px;font-weight:750;color:#a6efbb}.records{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}.row{flex:none;height:25px;border-bottom:1px solid #27382f;font-size:13px}.row:last-child{color:#a6efbb}.scramble{margin-top:8px;border:1px solid #2d4238;background:#162520;border-radius:15px;padding:12px}.moves{text-align:left;font:700 clamp(20px,6vw,26px)/1.38 ui-monospace,monospace;margin-bottom:9px}.moves span{display:inline-block;margin-right:.4em}.bottom{display:flex;align-items:end;justify-content:space-between}small{color:#a5bbac}.net{display:grid;grid-template:repeat(3,24px)/repeat(4,24px);gap:2px}.face{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}.face i{border-radius:1px}.overlay{position:absolute;inset:0;background:#101b19;display:grid;place-items:center}.overlay output{font-size:72px;font-weight:300;font-variant-numeric:tabular-nums}dialog{max-width:460px;width:calc(100% - 24px);max-height:calc(1dvh * 90);border:1px solid #2d4238;border-radius:16px;background:#162520;color:#eaf2ea}dialog::backdrop{background:#0008}.session{width:100%;height:auto;text-align:left;padding:12px;margin-bottom:8px;font-size:14px}.session .grid{margin-top:7px}.attempt{padding:8px 0;border-bottom:1px solid #2d4238}.hidden,[hidden]{display:none!important}
+body{font-size:clamp(13px,calc(1.05vw + 9px),20px)}main{max-width:900px;padding-inline:clamp(10px,3vw,28px)}.best{flex:none}.labels,.row{font-size:.86em}.totals{font-size:1.4em}.row{height:1.85em}.moves{font-size:clamp(17px,min(6vw,5vh),54px);cursor:pointer;padding:4px 0}.bottom{align-items:center;gap:10px}.status{margin-left:auto;text-align:right}.net{--tile:clamp(15px,min(6vw,4vh),32px);grid-template:repeat(3,var(--tile))/repeat(4,var(--tile))}.net-button{width:auto;height:auto;padding:0;background:transparent}.large-net{--tile:clamp(42px,18vw,96px);margin:12px auto}.overlay output{font-size:clamp(55px,17vw,160px)}.session-action{width:auto;padding:0 16px;font:inherit}.attempt{width:100%;height:auto;text-align:left;margin-top:5px;font:inherit}.attempt small{display:block;padding:0 9px}.attempt .row{height:auto}.scramble{flex:none}
+.record-replay{width:100%;border:0;border-bottom:1px solid #27382f;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:.86em;padding:0;text-align:right}.record-replay:hover,.record-replay:focus-visible{background:#20332c}.record-replay:last-child{color:#a6efbb}
+.bottom{align-items:end}.controls{order:-1;display:grid;justify-items:start;gap:4px}.controls .status{margin:0;text-align:left}.record-replay{font-size:1em}.row{height:1.95em}#home{-webkit-touch-callout:none;-webkit-user-select:none}#clock{pointer-events:none}.delete-actions{display:flex;gap:8px;justify-content:flex-end}
+.diagram{display:grid;justify-items:end;gap:4px}
+#moves{max-height:calc(1dvh * 35);overflow:auto;touch-action:pan-y}
+#editor{padding:12px;max-width:440px;max-height:calc(1dvh * 94)}
+#editor header{margin-bottom:6px}
+#applyMoves{background:#a6efbb;color:#12211e}
+#draft{display:block;width:100%;resize:none;min-height:74px;padding:9px;border:1px solid #395447;border-radius:9px;background:#0c1715;color:#eff7f1;font:600 18px/1.4 monospace;caret-color:#a6efbb}
+#editError{color:#ffc2ac;font-size:14px}
+:is(#board,#play3dBoard){display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.markbar{display:flex;gap:5px}
+.markbar button{flex:1}
+:is(#board,#play3dBoard) button,.markbar button{width:auto;border:1px solid #395447;border-radius:9px;background:#23382f;font:600 18px monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;gap:4px;padding:0}
+:is(#board,#play3dBoard) button{height:clamp(48px,calc(1dvh * 9),62px)}
+:is(#board,#play3dBoard) .axis{background:#203332;flex-direction:column;gap:0;font-size:15px;letter-spacing:2px}
+:is(#board,#play3dBoard) button[aria-pressed=true],:is(#board,#play3dBoard) button:active{background:#385745;border-color:#ade8be}
+:is(#board,#play3dBoard) button.held{background:#a6efbb;color:#10221a}
+:is(#board,#play3dBoard) svg{width:34px;height:32px;pointer-events:none}
+#marks{justify-content:space-evenly}
+  body{font-size:clamp(17px,min(4.7vw,calc(1dvh * 2.8)),24px);-webkit-text-size-adjust:100%}
+  main{padding-inline:min(2.5vw,28px)}
+  .grid>*{padding-inline:min(1.2vw,9px)}
+  .labels{font-size:clamp(13px,min(3.7vw,calc(1dvh * 2.4)),19px)}
+  .totals{font-size:clamp(19px,min(5.8vw,calc(1dvh * 3.6)),32px)}
+  .record-replay{font-size:clamp(17px,min(4.9vw,calc(1dvh * 3)),25px);height:1.7em}
+  .best{padding-block:10px}
+  .moves{font-size:clamp(18px,min(7vw,calc(1dvh * 4.5)),54px);line-height:1.3}
+  .moves span{margin-right:.32em}
+  .status small, .attempt small{font-size:.9em}
+  .session{font-size:clamp(16px,4.3vw,20px);padding-inline:6px}
+  #archive .grid>*{padding-inline:2px}
+  #archive .totals{font-size:clamp(17px,5vw,24px)}
+  #archive .labels{font-size:clamp(12px,3.4vw,16px)}
+  #draft,:is(#board,#play3dBoard) button,.markbar button{font-size:clamp(19px,5vw,24px)}
+  :is(#board,#play3dBoard) .axis{font-size:17px}
+  #editError{font-size:16px}
+  .overlay output{font-size:clamp(48px,min(21vw,calc(1dvh * 24)),150px)}
+  #history,#practiceView #practiceHistory{width:48px;height:48px;font-size:26px}
+main{touch-action:pan-y}
+#records{overflow-y:auto;justify-content:flex-start;touch-action:pan-y;overscroll-behavior:contain}
+#records>:first-child{margin-top:auto}
+#records button{touch-action:pan-y}
+.scramble{--inset:12px;padding:0}
+#moves{cursor:pointer;touch-action:none;margin:0;padding:calc(var(--inset) + 4px) var(--inset) 13px}
+#moves.scrollable{touch-action:pan-y}
+.bottom{padding:0 var(--inset) var(--inset)}
+.bottom{display:grid;grid-template-columns:1fr auto 1fr;align-items:end}
+.controls{justify-self:start}
+.diagram{justify-self:end}
+#readyButton{width:clamp(78px,24vw,132px);height:clamp(52px,calc(1dvh * 8),78px);align-self:center;background:#a6efbb;color:#12211e;font:700 1.08em system-ui;touch-action:none}
+#readyButton:active{background:#79d89c}
+#readyButton:disabled{opacity:.45}
+#timer{touch-action:none;z-index:2}
+@media(max-width:380px){.scramble{--inset:8px}.bottom{gap:3px}.diagram #net{--tile:5.4vw}}
+/* 上部：モード切替 */
+.topbar{flex:none;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.select{appearance:none;-webkit-appearance:none;background:#20332c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a6efbb' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .7em center/.6em;border:1px solid #395447;border-radius:12px;padding:.4em 2em .4em .7em}
+#mode{display:flex;gap:6px;margin-right:auto}
+#mode button{display:grid;place-items:center;touch-action:manipulation}
+#mode button[aria-pressed="true"]{background:#a6efbb;color:#12211e}
+#mode svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#toggle3d,#toggleFree3d{position:relative;display:grid;place-items:center}
+#toggle3d{margin-left:auto}
+#toggleFree3d{margin-left:auto}
+#toggleFree3d:not([hidden]) + #toggle3d{margin-left:0}
+:is(#toggle3d,#toggleFree3d)[aria-pressed="true"]{background:#a6efbb;color:#12211e}
+:is(#toggle3d,#toggleFree3d) > svg{width:27px;height:27px}
+#toggle3d .clock-badge{position:absolute;left:3px;top:3px;width:15px;height:15px;background:#20332c;color:#eaf2ea;border-radius:50%}
+.record-mode{display:inline-flex;vertical-align:middle;margin-left:.25em}
+.record-mode svg{width:1em;height:1em}
+.record-penalty{font-size:.7em;color:#ffcb87;white-space:nowrap;text-align:left;padding-left:.35em}
+.record-time{display:grid;grid-template-columns:minmax(0,1fr) 1.85em;align-items:baseline;font-variant-numeric:tabular-nums}
+.record-time > :first-child{text-align:right;white-space:nowrap}
+#practiceHistoryList li > .record-time{display:inline-grid;grid-template-columns:1.45em 7ch 1.85em}
+#practiceHistoryList li > .record-time > :nth-child(2){text-align:right}
+.overlay.is-3d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
+.overlay.is-3d output{font-size:clamp(34px,calc(1dvh * 9),76px);line-height:1;font-variant-numeric:tabular-nums}
+.overlay.is-3d #timerName{display:none}
+.overlay.is-3d.is-practice-3d #timerName{display:block;position:static}
+.overlay.is-3d-ready :is(#play3dBoard,#play3dHint){display:none}
+#play3d{width:min(100%,420px)}
+#play3dScene{--size:clamp(90px,min(46vw,calc(1dvh * 25)),196px);height:calc(var(--size) * 1.38);display:grid;place-items:center;perspective:1100px;touch-action:none}
+#play3dCube,.play3d-layer{width:var(--size);height:var(--size);position:relative;transform-style:preserve-3d}
+#play3dCube{transform:rotateX(-14deg) rotateY(-20deg);pointer-events:none}
+.play3d-layer{position:absolute;inset:0}
+.play3d-tile{position:absolute;left:33.333%;top:33.333%;width:33.333%;height:33.333%;background:#161c1b;backface-visibility:hidden;display:grid;place-items:center}
+.play3d-tile i{width:92%;height:92%;border-radius:4px}
+#play3d #play3dBoard button{height:clamp(38px,calc(1dvh * 8),62px)}
+#play3d small{display:block;text-align:center}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+/* 練習：検索 */
+.filters{flex:none;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.search{width:100%;min-width:0;border:1px solid #395447;border-radius:12px;background:#0c1715;padding:.4em .7em .4em 2em;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%23a5bbac' stroke-width='2'/%3E%3Cpath d='M12.5 12.5 18 18' stroke='%23a5bbac' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:.6em center;background-size:.9em}
+.search::placeholder{color:#7f9587}
+.filter-sub{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.lbl-row{display:flex;align-items:center;justify-content:space-between;margin-top:.3em}
+.lbl-row .lbl{margin:0}
+.hidden-alg{color:#7f9587;font-size:.85em;padding:.5em 0}
+.menu-list button:disabled{opacity:.4;cursor:not-allowed}
+.add-row{display:flex;gap:8px;margin-bottom:6px}.add-row .text{flex:1;min-width:0}.add-row .primary{padding:.4em 1em}
+.cat-row{display:flex;align-items:center;gap:.6em;padding:.45em 0;border-bottom:1px solid #27382f}
+.cat-row span.name{flex:1}.cat-row small{color:#7f9587}
+.cat-row .danger{padding:.25em .8em;font-size:.85em}
+.check{display:flex;align-items:center;gap:.4em;font-size:.85em;color:#cfdcd2}
+.check input{width:1.15em;height:1.15em;accent-color:#a6efbb;margin:0}
+.primary{background:#a6efbb;color:#12211e;font-weight:750}
+/* 練習：一覧 */
+.alg-list{flex:1;min-height:0;overflow-y:auto;margin-top:8px;overscroll-behavior:contain;touch-action:pan-y}
+.alg-row{display:flex;align-items:stretch;border-bottom:1px solid #27382f}
+.alg-row.selected{background:#1d3329;border-radius:10px;border-bottom-color:transparent;box-shadow:inset 3px 0 #a6efbb}
+.alg-row.is-hidden .alg-main{opacity:.45}
+.alg-row .bulk-pick{justify-content:center;min-width:36px;touch-action:pan-y}
+.alg-row .bulk-pick input{width:18px;height:18px}
+.alg-main{flex:1;min-width:0;background:transparent;border-radius:0;text-align:left;padding:.4em .5em;display:grid;grid-template-columns:auto 1fr auto;gap:.1em .5em;align-items:center;touch-action:pan-y}
+.alg-main strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.alg-main small{grid-column:1/-1;color:#a5bbac;font:600 .74em ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alg-main .time{font-size:.8em;color:#a6efbb;font-variant-numeric:tabular-nums}
+.hidden-mark{font-size:.62em;color:#cfdcd2;border:1px solid #7f9587;border-radius:6px;padding:0 .35em;margin-left:.4em;vertical-align:.15em}
+.more{flex:none;width:2.3em;background:transparent;font-size:1.15em;color:#b4c8ba;border-radius:10px;touch-action:pan-y}
+.empty{color:#a5bbac;text-align:center;padding:2em 0;font-size:.9em}
+.tag{display:inline-block;font:750 .6em/1.5 system-ui;color:#10221a;background:var(--c);border-radius:6px;padding:0 .45em;white-space:nowrap}
+/* スクランブルエリア */
+.stage-body{padding:12px 12px 6px;cursor:pointer;max-height:calc(1dvh * 38);overflow:auto}
+.stage-title{display:flex;align-items:center;gap:.5em;margin-bottom:.15em}
+.stage-title strong{font-size:1.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl{font-size:.68em;color:#a5bbac;margin-top:.3em}
+.mono{font:700 clamp(16px,min(5.4vw,calc(1dvh * 3.3)),34px)/1.3 ui-monospace,monospace}
+.alg-text{color:#a6efbb}
+#play3dAlg{width:100%;height:auto;min-height:44px;background:transparent;text-align:center;max-height:calc(1dvh * 18);overflow:auto;touch-action:pan-y;overflow-wrap:anywhere}
+#play3dAlg[aria-expanded=false]{color:#a5bbac;font:14px system-ui}
+.mono span{display:inline-block;margin-right:.32em}
+.placeholder{color:#a5bbac;padding:1.2em 0;text-align:center;font-size:.9em}
+.ready{width:clamp(78px,24vw,132px);height:clamp(52px,calc(1dvh * 8),78px);align-self:center;background:#a6efbb;color:#12211e;font-weight:750;touch-action:none}
+.ready:active{background:#79d89c}.ready:disabled{opacity:.45}
+.icon{width:44px;height:44px;font-size:22px;flex:none}
+.field{display:block;margin-bottom:10px}
+.field>span{display:flex;align-items:center;justify-content:space-between;font-size:.75em;color:#a5bbac;margin-bottom:4px}
+.text{width:100%;border:1px solid #395447;border-radius:10px;background:#0c1715;padding:.45em .6em}
+.field .select{width:100%;color:#eff7f1}
+.move-field{min-height:2.6em;border:1px solid #395447;border-radius:10px;background:#0c1715;padding:.4em .6em;font:650 .95em/1.4 ui-monospace,monospace;cursor:pointer}
+.move-field:empty::before{content:attr(data-placeholder);color:#7f9587;font-family:system-ui;font-weight:400}
+.move-field:focus-visible{outline:2px solid #a6efbb}
+.mini{font-size:.95em;padding:.25em .6em;border:1px solid #395447;color:#a6efbb;background:#1d3329}
+.verify{display:flex;align-items:center;gap:12px;margin:2px 0 10px;padding:8px;border-radius:10px;background:#101d1a}
+.verify .net{--tile:clamp(14px,4.6vw,22px);justify-self:start}
+.verify p{margin:0;font-size:.8em;color:#cfdcd2}
+.verify p.ok{color:#a6efbb}.verify p.ng{color:#ffc2ac}
+.dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.danger{background:#3a2522;color:#ffc2ac;padding:.45em .9em}
+.error{color:#ffc2ac;font-size:.8em;min-height:1em;margin:0 0 6px}
+#menu{max-width:340px}
+.menu-list{display:grid;gap:8px}
+.menu-list button{padding:.7em;text-align:left;display:flex;gap:.6em;align-items:center}
+.menu-list .del{color:#ffc2ac}
+.confirm-actions{display:flex;gap:8px;justify-content:flex-end}
+.confirm-actions button{padding:.5em 1.1em}
+
+.topbar{height:auto}
+:is(#practiceView,#itemDialog,#menu,#catDialog,#confirm) button:not(.icon,.ready){
+  width:auto;height:auto;min-height:36px;font:inherit;font-size:.85em
+}
+#practiceView .alg-main{font-size:.91em}
+#practiceView .more{width:40px;font-size:1.15em}
+:is(.filters,#itemDialog,#catDialog) :is(input,select){font:inherit;color:inherit;min-width:0}
+.filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#q{grid-column:1/-1}
+.bulk-actions{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bulk-actions output{color:#cfdcd2;font-size:.8em}
+.bulk-actions .check{margin-right:auto}
+.bulk-actions button{display:grid;place-items:center;min-width:44px;padding:0;aspect-ratio:1}
+.bulk-actions svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bulk-actions button:disabled{opacity:.4;cursor:default}
+#practiceZoom{justify-self:end}
+#stats{margin:0;text-align:left;font-size:.74em}
+#practiceView .bottom{align-items:center}
+#practiceView .stage-body{max-height:calc(1dvh * 32)}
+#practiceView .alg-list{min-height:50px}
+#practiceView{overflow:auto}
+#practiceView .tag{max-width:7em;overflow:hidden;text-overflow:ellipsis}
+#practiceView .alg-main strong{white-space:normal;overflow-wrap:anywhere}
+#practiceView .alg-main .time{font-size:.8em;text-align:right}
+#practiceView .stage-title strong{white-space:normal;overflow-wrap:anywhere}
+#practiceView .stage-title .tag{flex:none}
+#practiceView .status{line-height:1.3;color:#a5bbac}
+#stats b{color:#eaf2ea}
+#practiceView .bottom{padding-top:6px}
+#practiceView .check{font-size:.78em}
+#practiceView .filter-sub{gap:6px 15px}
+#practiceView .ready{font:700 1.08em system-ui}
+#practiceView .alg-main{grid-template-columns:auto minmax(0,1fr) auto}
+#practiceView .alg-main .time{white-space:nowrap}
+#practiceView .mono{overflow-wrap:anywhere}
+#practiceView .hidden-alg{font-size:.73em}
+#itemDialog .field select{width:100%}
+#itemDialog .move-field{overflow-wrap:anywhere}
+#menuTitle{overflow-wrap:anywhere}
+#timerName{position:absolute;top:14%;text-align:center;padding-inline:16px}
+#practiceView .scramble,#attackView .scramble{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
+.scramble .bottom{flex:none}
+#stage,#moves{min-height:0;touch-action:pan-y}
+#moves:not(.scrollable){touch-action:none}
+@media(max-height:620px){
+  main{padding-block:max(4px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+  .topbar{margin-bottom:3px}
+  #practiceView .filters{max-height:clamp(70px,calc(1dvh * 44) - 65px,190px);overflow-y:auto;grid-auto-rows:max-content;gap:4px}
+  #practiceView .alg-list{min-height:clamp(42px,calc(1dvh * 12),70px);margin-top:4px}
+  .view .scramble{margin-top:4px;--inset:6px}
+  #practiceView .stage-body{padding:5px 8px;max-height:min(calc(1dvh * 30),max(44px,calc(calc(1dvh * 100) - 250px)))}
+  #practiceView .bottom{padding-top:2px}
+  .bottom .net{grid-template:repeat(3,16px)/repeat(4,16px)}
+  .bottom .status{font-size:13px}
+}
+#editor{position:fixed;inset:auto 0 0;margin:0 auto;max-height:calc(1dvh * 100);padding-bottom:max(8px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
+.overlay.is-3d:not(.is-3d-ready){justify-content:flex-start;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.overlay.is-3d:not(.is-3d-ready)::before{content:"";flex:1}
+.overlay.is-3d:not(.is-3d-ready) #play3d{display:flex;flex-direction:column;flex:1 0 auto}
+#play3dHint{margin-top:auto}
+#play3d #play3dBoard{order:1;margin-bottom:0}
+@media(max-height:480px){
+  #play3dScene{--size:min(36vw,calc(1dvh * 23))}
+  #play3d #play3dBoard button,#board button,.markbar button{height:min(38px,calc(1dvh * 10))}
+  .overlay.is-3d{gap:2px}
+  #play3dHint{font-size:11px}
+  #draft{height:calc(1dvh * 20);min-height:36px}
+}
+#practiceCSV{width:auto;height:32px;font:bold 14px system-ui;color:#a6efbb;padding:0 9px}
+#csvDialog button.session{text-align:center;margin-top:8px}
+#csvStatus{white-space:pre-wrap;overflow-wrap:anywhere}
+#legalOpen{font:600 14px system-ui;background:transparent;color:#b4c8ba;margin-right:auto}
+#legalDialog{line-height:1.6;overflow-wrap:anywhere}
+#legalDialog pre{white-space:pre-wrap;font:12px/1.5 monospace;overflow-wrap:anywhere}
+#legalDialog a{color:#a6efbb}
+#legalDialog summary{cursor:pointer;padding:10px 0}
+
+.practice-controls{display:flex;flex-direction:column;align-items:flex-start;gap:6px;justify-self:start}
+#practiceSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#practiceSummary div{display:grid;grid-template-columns:2fr 3fr;text-align:center;gap:3px;background:#20332c;padding:9px 4px;border-radius:10px;font-size:13px;color:#bdd2c5}
+#practiceSummary strong{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;color:#eaf2ea;font-size:15px;margin-bottom:4px}
+#practiceSummary svg{width:24px;height:24px}
+#practiceSummary div:first-child svg,.record-mode.off svg{opacity:.35}
+#practiceSummary b{color:#a6efbb;font-size:clamp(15px,4.6vw,19px);font-variant-numeric:tabular-nums}
+#sessionBar{display:flex;align-items:center;gap:6px;margin:0 8px 5px}
+#sessionBar button{height:36px;font-size:17px;display:flex;align-items:center;justify-content:center}
+#sessionLabel{flex:1;min-width:0;color:#a6efbb;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sessionChoices button,#archive .session,#archive p{overflow-wrap:anywhere}
+#sessionChoices button[aria-current]{background:#385745;color:#a6efbb}
+#sessionInput{display:block;width:100%;margin:12px 0;font-size:16px;color:#eaf2ea;caret-color:#a6efbb;color-scheme:dark}
+#siteMenuOpen{display:grid;place-items:center}
+#siteMenu a{display:block;color:#a6efbb;background:#20332c;text-decoration:none;padding:14px;border-radius:10px;margin-top:8px}
+#siteMenu a:hover{background:#385745}
+@media(max-width:360px){.topbar,#mode{gap:3px}.topbar button,#mode button{width:41px;min-width:0}}
+</style>
+<main id="home">
+  <header class="topbar">
+    <div id="mode" role="group" aria-label="モード切替">
+      <button type="button" data-mode="attack" aria-pressed="true" aria-label="タイムアタックモード" title="タイムアタックモード">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M10 2h4m-2 0v4.5m5.5 2 2-2M12 10v4l2 1"/></svg>
+      </button>
+      <button type="button" data-mode="practice" aria-pressed="false" aria-label="練習モード" title="練習モード">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5 7 4v8l-7 4-7-4V9zm0 8v8M4 9l7 4 7-4M15 2a6 6 0 0 1 6 5m0-3v3h-3"/></svg>
+      </button>
+    </div>
+    <button id="siteMenuOpen" aria-haspopup="dialog" aria-label="サイトメニュー" title="サイトメニュー"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <button type="button" id="legalOpen"  aria-label="ライセンスとソースコード" title="ライセンスとソースコード">GPL</button>
+    <button type="button" id="toggleFree3d" aria-label="キーボード練習（計測なし3D）" title="キーボード練習（計測なし3D）" aria-pressed="false" hidden></button>
+    <button type="button" id="toggle3d" aria-label="3Dタイムアタック" aria-pressed="false" title="3Dタイムアタック"></button>
+  </header>
+
+<div id="attackView" class="view"><section class="best" aria-label="セッションベスト">
+<div id="sessionBar">
+<span id="sessionLabel"></span>
+<button id="pickSession" aria-haspopup="dialog" aria-label="セッション一覧" title="セッション一覧"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg></button>
+<button id="renameSession" aria-label="セッション名を変更" title="セッション名を変更"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16 16 4l4 4L8 20H4zM13 7l4 4"/></svg></button>
+</div><div class="grid labels"><span>試行回数</span><span>タイム</span><span>ao5</span><span>ao12</span></div><div id="best" class="grid totals"></div></section><section id="records" class="records" aria-label="セッションの記録"></section><section id="scramble" class="scramble" aria-label="スクランブル"><div id="moves" class="moves" role="button" tabindex="0" aria-label="新しいスクランブル"></div><div class="bottom"><button id="zoom" class="net-button" aria-label="展開図を拡大"><div id="net" class="net" aria-hidden="true"></div></button><div class="status"><small>3×3</small><br><strong id="position"></strong></div><button id="history" title="履歴" aria-label="履歴">◷</button></div></section></div>
+  <!-- 練習モード -->
+  <div id="practiceView" class="view">
+    <small id="practiceStorageWarning" role="alert" hidden style="color:#ffc2ac">ブラウザに保存できません。再読み込み前に手順をCSVで保存してください。</small>
+    <div class="filters">
+      <input id="q" class="search" type="search" placeholder="名称で検索" autocomplete="off" aria-label="名称で検索">
+      <select id="cat" class="select" aria-label="分類で絞り込み"><option value="">分類すべて</option></select>
+      <select id="level" class="select" aria-label="レベルで絞り込み"><option value="">レベルすべて</option><option>初級</option><option>中級</option><option>上級</option></select>
+      <div class="filter-sub">
+        <label class="check"><input id="showHidden" type="checkbox">非表示も表示</label>
+        <label class="check"><input id="optHide" type="checkbox">手順を隠す</label>
+        <button id="practiceCSV" type="button" aria-label="手順のCSV保存・読み込み">CSV</button>
+      </div>
+      <div class="bulk-actions">
+        <label class="check"><input type="checkbox" id="bulkAll" aria-label="検索結果を全選択"><output id="resultCount"></output></label>
+        <button type="button" id="addItem" class="primary icon" aria-label="手順を追加" title="手順を追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" id="bulkShow" aria-label="一括表示" title="一括表示">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button type="button" id="bulkHide" aria-label="一括非表示" title="一括非表示">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M9 5q7-2.5 13 7l-2.8 3.5M6 7Q4 9 2 12q7 10.5 15 6M10 10a3 3 0 0 0 4 4"/></svg>
+        </button>
+        <button type="button" id="bulkDelete" class="danger" aria-label="一括削除" title="一括削除">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></svg>
+        </button>
+      </div>
+    </div>
+    <section id="algList" class="alg-list" aria-label="登録済みの手順"></section>
+    <section class="scramble" aria-label="練習する手順">
+      <div id="stage" class="stage-body" role="button" tabindex="0" aria-label="練習手順の表示切替"></div>
+      <div class="bottom">
+        <div class="practice-controls">
+          <div id="stats" class="status"></div>
+          <button type="button" id="practiceHistory" aria-label="練習履歴" title="練習履歴">◷</button>
+        </div>
+        <button id="practiceReady" class="ready" data-ready>Ready</button>
+        <button id="practiceZoom" type="button" class="net-button" aria-label="展開図を拡大"><span id="practiceNet" class="net" aria-hidden="true"></span></button>
+      </div>
+    </section>
+  </div>
+
+<div id="timer" class="overlay" hidden>
+  <small id="timerName"></small><output id="clock">0.00</output>
+  <div id="play3d" hidden>
+    <button type="button" id="play3dAlg" class="mono alg-text" hidden></button>
+    <div id="play3dScene" aria-label="キューブ。タップで停止、下スワイプでキャンセル"><div id="play3dCube"></div></div>
+    <div id="play3dBoard" aria-label="3D回転キーボード"></div>
+    <small id="play3dHint">キューブをタップで停止・下スワイプでキャンセル</small>
+  </div>
+</div></main>
+<dialog id="siteMenu" aria-label="サイトメニュー"><form method="dialog"><header><strong>キューブタイマー</strong><button aria-label="閉じる">×</button></header></form><a href="manual.html">操作マニュアル</a><a href="privacy.html">プライバシーポリシー</a><a href="disclaimer.html">免責事項</a></dialog>
+<dialog id="legalDialog" aria-labelledby="legalTitle">
+  <header><strong id="legalTitle">ライセンスとソースコード</strong><button id="legalClose" aria-label="閉じる">×</button></header>
+  <b>キューブタイマー</b><br>© 2026 Cube Timer contributors
+  <p>本プログラムは GNU GPL バージョン3またはそれ以降の条件で、利用・改変・再配布できます。法令で認められる範囲で無保証です。</p>
+  <p>HTMLに編集可能なソース一式を収録しています。保存したHTMLをブラウザで開けば実行できます。計測記録や登録した手順は含みません。</p>
+  <button class="session" id="sourceSave">ソースコードを保存（HTML）</button>
+  <p><b>スクランブル生成</b><br>
+  <a href="https://github.com/cubing/min2phase.js" target="_blank" rel="noopener">min2phase 0.0.1</a> · GPL-3.0-or-later<br>
+  © 2018 Lucas Garron<br>原実装　<a href="https://github.com/cs0x7f/min2phase" target="_blank" rel="noopener">Shuang Chen</a></p>
+  <p>2026年12月27日改変版。乱数生成を変更し、変数をローカル化して Web Worker に組み込みました。以下の配布元の表記のうち、本アプリでは GPL を採用しています。</p>
+  <details><summary>GPL全文・配布元のライセンス表示</summary><pre id="legalText"></pre></details>
+</dialog>
+<dialog id="csvDialog" aria-labelledby="csvTitle">
+  <header><strong id="csvTitle">練習手順のCSV</strong><button id="csvClose" aria-label="閉じる">×</button></header>
+  <p>非表示を含むすべての固定手順を保存します。ランダム出題と計測履歴は含みません。</p>
+  <button class="session" id="csvSave">CSVを保存</button>
+  <p>保存した形式のCSV（UTF-8）を端末内で読み込みます。手順の括弧や空白を無視し、分類と手順が同じ行をスキップします。F2Lは名称先頭の対象スロット（FR・FL・BR・BL）も区別します。既存の手順・記録は上書きしません。</p>
+  <input hidden type="file" accept=".csv,text/csv" id="csvFile">
+  <button class="session" id="csvChoose">CSVを選択して読み込む</button>
+  <p id="csvStatus" role="status"></p>
+  <button class="session" id="csvApply" hidden>追加する</button>
+</dialog>
+<!-- 手順の追加・編集 -->
+<dialog id="itemDialog" aria-labelledby="itemTitle">
+  <header><button id="itemCancel" class="icon" aria-label="キャンセル">×</button><strong id="itemTitle">手順を追加</strong><button id="itemSave" class="primary" style="padding:.45em 1.1em">保存</button></header>
+  <label class="field"><span>名称</span><input id="fName" class="text" maxlength="40" placeholder="例：T-Perm" autocomplete="off"></label>
+  <div class="field"><span>分類<button id="catManage" type="button" class="mini">＋ 追加・管理</button></span><select id="fCat" class="select"></select></div>
+  <label class="field"><span>レベル</span><select id="fLevel" class="select"><option>初級</option><option>中級</option><option>上級</option></select></label>
+  <div class="field"><span>練習したい手順</span><div id="fAlg" class="move-field" role="button" tabindex="0" data-label="練習したい手順" data-placeholder="タップして入力"></div></div>
+  <div class="field"><span>スクランブル<button id="fInvert" type="button" class="mini">手順の逆で作成</button></span><div id="fScr" class="move-field" role="button" tabindex="0" data-label="スクランブル" data-placeholder="タップして入力（空欄なら保存時に自動作成）"></div></div>
+  <div class="verify"><div id="fNet" class="net" aria-hidden="true"></div><p id="fCheck"></p></div>
+  <label class="check" style="margin-bottom:8px"><input id="fHidden" type="checkbox">一覧で非表示にする</label>
+  <p id="fError" class="error" role="alert"></p>
+  <div class="dialog-foot"><span></span><button id="itemDelete" class="danger">この手順を削除</button></div>
+</dialog>
+
+<!-- 一覧の「⋯」メニュー -->
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><strong id="menuTitle"></strong><button id="menuClose" class="icon" aria-label="閉じる">×</button></header>
+  <div class="menu-list">
+    <button id="menuEdit">✎　編集</button>
+    <button id="menuHide"></button>
+    <button id="menuDelete" class="del">🗑　削除</button>
+  </div>
+</dialog>
+
+<dialog id="confirm"><form method="dialog"><p id="confirmMessage"></p><div class="confirm-actions"><button value="cancel" autofocus>キャンセル</button><button value="delete" class="danger">削除</button></div></form></dialog>
+
+<!-- 分類の管理 -->
+<dialog id="catDialog" aria-labelledby="catTitle">
+  <header><strong id="catTitle">分類の管理</strong><button id="catClose" class="icon" aria-label="閉じる">×</button></header>
+  <div class="add-row"><input id="catName" class="text" maxlength="12" placeholder="新しい分類名" autocomplete="off"><button id="catAdd" class="primary">追加</button></div>
+  <p id="catError" class="error" role="alert"></p>
+  <div id="catList"></div>
+</dialog>
+
+
+
+<dialog id="editor" aria-label="スクランブルを編集">
+  <header><button id="cancelMoves" aria-label="キャンセル">×</button><strong id="editorTitle">スクランブル編集</strong></header>
+  <textarea id="draft" rows="3" inputmode="none" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="回転手順" placeholder="手順を入力"></textarea>
+  <div id="editError" role="alert"></div>
+  <div id="board"></div>
+  <div class="markbar"><button id="marks" aria-label="括弧とスラッシュ"><span>(</span><span>/</span><span>)</span></button><button id="eraseMove" aria-label="1手削除、長押しで入力をクリア" title="長押しで入力をクリア">⌫</button><button id="applyMoves" title="適用" aria-label="適用">✓</button></div>
+</dialog>
+<dialog id="archive"><header><button id="back" title="戻る" aria-label="戻る">‹</button><strong id="title"></strong><button id="csv" title="CSVをダウンロード" aria-label="CSVをダウンロード">↓</button><button id="trash">⌫</button></header><div id="list"></div></dialog>
+<dialog id="expanded" aria-label="拡大した展開図"><form method="dialog"><button aria-label="閉じる">×</button></form><div id="largeNet" class="net large-net" role="img" aria-label="キューブの展開図"></div></dialog>
+<dialog id="practiceHistoryDialog" aria-labelledby="practiceHistoryTitle">
+  <form method="dialog"><button aria-label="閉じる">×</button></form>
+  <h2 id="practiceHistoryTitle">練習履歴</h2>
+  <div id="practiceSummary">
+    <div><strong>3D OFF</strong><span>回数</span><span>ベスト</span>
+      <b id="practiceCountOff"></b><b id="practiceBestOff"></b></div>
+    <div><strong>3D ON</strong><span>回数</span><span>ベスト</span>
+      <b id="practiceCount3d"></b><b id="practiceBest3d"></b></div>
+  </div>
+  <ol id="practiceHistoryList" reversed></ol>
+</dialog>
+<dialog id="sessionMenu" aria-label="セッション切り替え">
+<form method="dialog"><header><strong>セッション切り替え</strong><button aria-label="閉じる">×</button></header></form>
+<button id="add" class="session">＋ 新規セッション</button><div id="sessionChoices"></div></dialog>
+<dialog id="sessionEdit"><form id="sessionForm">
+<label for="sessionInput">セッション名</label><input class="text" id="sessionInput" maxlength="40" required autocomplete="off">
+<div class="delete-actions"><button type="button" id="sessionCancel" class="session-action">キャンセル</button><button class="session-action primary" type="submit">保存</button></div>
+</form></dialog>
+<dialog id="deleteDialog"><form method="dialog"><p id="deleteMessage"></p><div class="delete-actions"><button class="session-action" value="cancel" autofocus>キャンセル</button><button class="session-action" value="delete">削除</button></div></form></dialog>
+<!-- min2phase.js 0.0.1, GPL-3.0-or-later, https://github.com/cubing/min2phase.js .
+     Based on Shuang Chen's min2phase. Modified version published in this file
+     2026-12-27 by Cube Timer contributors: bounded random draws, local variable c,
+     worker adapter. Original package notices follow. GPL-3.0-or-later selected. -->
+<script type="text/plain" id="scrambleWorkerLicense">
+This code is dual-licensed under:
+
+- MIT
+- GPLv3 or later
+
+Projects deriving from it may license both or just one.
+
+### The MIT License (MIT)
+
+Copyright (c) 2018 Lucas Garron
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+### GNU GENERAL PUBLIC LICENSE
+
+Version 3, 29 June 2007
+
+Copyright (C) 2007 Free Software Foundation, Inc.
+<https://fsf.org/>
+
+Everyone is permitted to copy and distribute verbatim copies of this
+license document, but changing it is not allowed.
+
+### Preamble
+
+The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works. By contrast,
+the GNU General Public License is intended to guarantee your freedom
+to share and change all versions of a program--to make sure it remains
+free software for all its users. We, the Free Software Foundation, use
+the GNU General Public License for most of our software; it applies
+also to any other work released this way by its authors. You can apply
+it to your programs, too.
+
+When we speak of free software, we are referring to freedom, not
+price. Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights. Therefore, you
+have certain responsibilities if you distribute copies of the
+software, or if you modify it: responsibilities to respect the freedom
+of others.
+
+For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received. You must make sure that they, too, receive
+or can get the source code. And you must show them these terms so they
+know their rights.
+
+Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+For the developers' and authors' protection, the GPL clearly explains
+that there is no warranty for this free software. For both users' and
+authors' sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the
+manufacturer can do so. This is fundamentally incompatible with the
+aim of protecting users' freedom to change the software. The
+systematic pattern of such abuse occurs in the area of products for
+individuals to use, which is precisely where it is most unacceptable.
+Therefore, we have designed this version of the GPL to prohibit the
+practice for those products. If such problems arise substantially in
+other domains, we stand ready to extend this provision to those
+domains in future versions of the GPL, as needed to protect the
+freedom of users.
+
+Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish
+to avoid the special danger that patents applied to a free program
+could make it effectively proprietary. To prevent this, the GPL
+assures that patents cannot be used to render the program non-free.
+
+The precise terms and conditions for copying, distribution and
+modification follow.
+
+### TERMS AND CONDITIONS
+
+#### 0. Definitions.
+
+"This License" refers to version 3 of the GNU General Public License.
+
+"Copyright" also means copyright-like laws that apply to other kinds
+of works, such as semiconductor masks.
+
+"The Program" refers to any copyrightable work licensed under this
+License. Each licensee is addressed as "you". "Licensees" and
+"recipients" may be individuals or organizations.
+
+To "modify" a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of
+an exact copy. The resulting work is called a "modified version" of
+the earlier work or a work "based on" the earlier work.
+
+A "covered work" means either the unmodified Program or a work based
+on the Program.
+
+To "propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy. Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+To "convey" a work means any kind of propagation that enables other
+parties to make or receive copies. Mere interaction with a user
+through a computer network, with no transfer of a copy, is not
+conveying.
+
+An interactive user interface displays "Appropriate Legal Notices" to
+the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License. If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+#### 1. Source Code.
+
+The "source code" for a work means the preferred form of the work for
+making modifications to it. "Object code" means any non-source form of
+a work.
+
+A "Standard Interface" means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+The "System Libraries" of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form. A
+"Major Component", in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+The "Corresponding Source" for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities. However, it does not include the work's
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work. For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+The Corresponding Source need not include anything that users can
+regenerate automatically from other parts of the Corresponding Source.
+
+The Corresponding Source for a work in source code form is that same
+work.
+
+#### 2. Basic Permissions.
+
+All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met. This License explicitly affirms your unlimited
+permission to run the unmodified Program. The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work. This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+You may make, run and propagate covered works that you do not convey,
+without conditions so long as your license otherwise remains in force.
+You may convey covered works to others for the sole purpose of having
+them make modifications exclusively for you, or provide you with
+facilities for running those works, provided that you comply with the
+terms of this License in conveying all material for which you do not
+control copyright. Those thus making or running the covered works for
+you must do so exclusively on your behalf, under your direction and
+control, on terms that prohibit them from making any copies of your
+copyrighted material outside their relationship with you.
+
+Conveying under any other circumstances is permitted solely under the
+conditions stated below. Sublicensing is not allowed; section 10 makes
+it unnecessary.
+
+#### 3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such
+circumvention is effected by exercising rights under this License with
+respect to the covered work, and you disclaim any intention to limit
+operation or modification of the work as a means of enforcing, against
+the work's users, your or third parties' legal rights to forbid
+circumvention of technological measures.
+
+#### 4. Conveying Verbatim Copies.
+
+You may convey verbatim copies of the Program's source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+#### 5. Conveying Modified Source Versions.
+
+You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these
+conditions:
+
+-   a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+-   b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under
+    section 7. This requirement modifies the requirement in section 4
+    to "keep intact all notices".
+-   c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy. This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged. This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+-   d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+"aggregate" if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation's users
+beyond what the individual works permit. Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+#### 6. Conveying Non-Source Forms.
+
+You may convey a covered work in object code form under the terms of
+sections 4 and 5, provided that you also convey the machine-readable
+Corresponding Source under the terms of this License, in one of these
+ways:
+
+-   a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+-   b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the Corresponding
+    Source from a network server at no charge.
+-   c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source. This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+-   d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge. You need not require recipients to copy the
+    Corresponding Source along with the object code. If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source. Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+-   e) Convey the object code using peer-to-peer transmission,
+    provided you inform other peers where the object code and
+    Corresponding Source of the work are being offered to the general
+    public at no charge under subsection 6d.
+
+A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+A "User Product" is either (1) a "consumer product", which means any
+tangible personal property which is normally used for personal,
+family, or household purposes, or (2) anything designed or sold for
+incorporation into a dwelling. In determining whether a product is a
+consumer product, doubtful cases shall be resolved in favor of
+coverage. For a particular product received by a particular user,
+"normally used" refers to a typical or common use of that class of
+product, regardless of the status of the particular user or of the way
+in which the particular user actually uses, or expects or is expected
+to use, the product. A product is a consumer product regardless of
+whether the product has substantial commercial, industrial or
+non-consumer uses, unless such uses represent the only significant
+mode of use of the product.
+
+"Installation Information" for a User Product means any methods,
+procedures, authorization keys, or other information required to
+install and execute modified versions of a covered work in that User
+Product from a modified version of its Corresponding Source. The
+information must suffice to ensure that the continued functioning of
+the modified object code is in no case prevented or interfered with
+solely because modification has been made.
+
+If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information. But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or
+updates for a work that has been modified or installed by the
+recipient, or for the User Product in which it has been modified or
+installed. Access to a network may be denied when the modification
+itself materially and adversely affects the operation of the network
+or violates the rules and protocols for communication across the
+network.
+
+Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+#### 7. Additional Terms.
+
+"Additional permissions" are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law. If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it. (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.) You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders
+of that material) supplement the terms of this License with terms:
+
+-   a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+-   b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+-   c) Prohibiting misrepresentation of the origin of that material,
+    or requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+-   d) Limiting the use for publicity purposes of names of licensors
+    or authors of the material; or
+-   e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+-   f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions
+    of it) with contractual assumptions of liability to the recipient,
+    for any liability that these contractual assumptions directly
+    impose on those licensors and authors.
+
+All other non-permissive additional terms are considered "further
+restrictions" within the meaning of section 10. If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term. If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions; the
+above requirements apply either way.
+
+#### 8. Termination.
+
+You may not propagate or modify a covered work except as expressly
+provided under this License. Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+However, if you cease all violation of this License, then your license
+from a particular copyright holder is reinstated (a) provisionally,
+unless and until the copyright holder explicitly and finally
+terminates your license, and (b) permanently, if the copyright holder
+fails to notify you of the violation by some reasonable means prior to
+60 days after the cessation.
+
+Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License. If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+#### 9. Acceptance Not Required for Having Copies.
+
+You are not required to accept this License in order to receive or run
+a copy of the Program. Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance. However,
+nothing other than this License grants you permission to propagate or
+modify any covered work. These actions infringe copyright if you do
+not accept this License. Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+#### 10. Automatic Licensing of Downstream Recipients.
+
+Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License. You are not responsible
+for enforcing compliance by third parties with this License.
+
+An "entity transaction" is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations. If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party's predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License. For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+#### 11. Patents.
+
+A "contributor" is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based. The
+work thus licensed is called the contributor's "contributor version".
+
+A contributor's "essential patent claims" are all patent claims owned
+or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version. For
+purposes of this definition, "control" includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor's essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+In the following three paragraphs, a "patent license" is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement). To "grant" such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients. "Knowingly relying" means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient's use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+A patent license is "discriminatory" if it does not include within the
+scope of its coverage, prohibits the exercise of, or is conditioned on
+the non-exercise of one or more of the rights that are specifically
+granted under this License. You may not convey a covered work if you
+are a party to an arrangement with a third party that is in the
+business of distributing software, under which you make payment to the
+third party based on the extent of your activity of conveying the
+work, and under which the third party grants, to any of the parties
+who would receive the covered work from you, a discriminatory patent
+license (a) in connection with copies of the covered work conveyed by
+you (or copies made from those copies), or (b) primarily for and in
+connection with specific products or compilations that contain the
+covered work, unless you entered into that arrangement, or that patent
+license was granted, prior to 28 March 2007.
+
+Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+#### 12. No Surrender of Others' Freedom.
+
+If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License. If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under
+this License and any other pertinent obligations, then as a
+consequence you may not convey it at all. For example, if you agree to
+terms that obligate you to collect a royalty for further conveying
+from those to whom you convey the Program, the only way you could
+satisfy both those terms and this License would be to refrain entirely
+from conveying the Program.
+
+#### 13. Use with the GNU Affero General Public License.
+
+Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work. The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+#### 14. Revised Versions of this License.
+
+The Free Software Foundation may publish revised and/or new versions
+of the GNU General Public License from time to time. Such new versions
+will be similar in spirit to the present version, but may differ in
+detail to address new problems or concerns.
+
+Each version is given a distinguishing version number. If the Program
+specifies that a certain numbered version of the GNU General Public
+License "or any later version" applies to it, you have the option of
+following the terms and conditions either of that numbered version or
+of any later version published by the Free Software Foundation. If the
+Program does not specify a version number of the GNU General Public
+License, you may choose any version ever published by the Free
+Software Foundation.
+
+If the Program specifies that a proxy can decide which future versions
+of the GNU General Public License can be used, that proxy's public
+statement of acceptance of a version permanently authorizes you to
+choose that version for the Program.
+
+Later license versions may give you additional or different
+permissions. However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+#### 15. Disclaimer of Warranty.
+
+THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW. EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT
+WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY AND
+PERFORMANCE OF THE PROGRAM IS WITH YOU. SHOULD THE PROGRAM PROVE
+DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING, REPAIR OR
+CORRECTION.
+
+#### 16. Limitation of Liability.
+
+IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR
+CONVEYS THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES,
+INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES
+ARISING OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT
+NOT LIMITED TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR
+LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM
+TO OPERATE WITH ANY OTHER PROGRAMS), EVEN IF SUCH HOLDER OR OTHER
+PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+#### 17. Interpretation of Sections 15 and 16.
+
+If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+END OF TERMS AND CONDITIONS
+
+### How to Apply These Terms to Your New Programs
+
+If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these
+terms.
+
+To do so, attach the following notices to the program. It is safest to
+attach them to the start of each source file to most effectively state
+the exclusion of warranty; and each file should have at least the
+"copyright" line and a pointer to where the full notice is found.
+
+        <one line to give the program's name and a brief idea of what it does.>
+        Copyright (C) <year>  <name of author>
+
+        This program is free software: you can redistribute it and/or modify
+        it under the terms of the GNU General Public License as published by
+        the Free Software Foundation, either version 3 of the License, or
+        (at your option) any later version.
+
+        This program is distributed in the hope that it will be useful,
+        but WITHOUT ANY WARRANTY; without even the implied warranty of
+        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+        GNU General Public License for more details.
+
+        You should have received a copy of the GNU General Public License
+        along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Also add information on how to contact you by electronic and paper
+mail.
+
+If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+        <program>  Copyright (C) <year>  <name of author>
+        This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+        This is free software, and you are welcome to redistribute it
+        under certain conditions; type `show c' for details.
+
+The hypothetical commands \`show w' and \`show c' should show the
+appropriate parts of the General Public License. Of course, your
+program's commands might be different; for a GUI interface, you would
+use an "about box".
+
+You should also get your employer (if you work as a programmer) or
+school, if any, to sign a "copyright disclaimer" for the program, if
+necessary. For more information on this, and how to apply and follow
+the GNU GPL, see <https://www.gnu.org/licenses/>.
+
+The GNU General Public License does not permit incorporating your
+program into proprietary programs. If your program is a subroutine
+library, you may consider it more useful to permit linking proprietary
+applications with the library. If this is what you want to do, use the
+GNU Lesser General Public License instead of this License. But first,
+please read <https://www.gnu.org/licenses/why-not-lgpl.html>.
+
+</script>
+<script id="scrambleWorkerSource" type="application/octet-stream">
+var module={exports:{}};
+function randomBelow(bound){
+  const sample=new Uint32Array(1);
+  const limit=2**32-(2**32%bound);
+  do { crypto.getRandomValues(sample); } while(sample[0]>=limit);
+  return sample[0]%bound;
+}
+function createArray(length) {
+	const arr = Array(length);
+	for (var i=0; i<length; i++) {
+		arr[i] = 0;
+	}
+	return arr;
+}
+
+function createArrays(length1, length2) {
+	const arr = Array(length1);
+	for (var i=0; i<length1; i++) {
+		arr[i] = Array(length2);
+		for (var j=0; j<length2; j++) {
+			arr[i][j] = 0;
+		}
+	}
+	return arr;
+}
+
+function bitOdd(i) {
+	i ^= i >>> 1;
+	i ^= i >>> 2;
+	i ^= i >>> 4;
+	i ^= i >>> 8;
+	return i & 1;
+}
+
+function bitCount(i) {
+	i = i - ((i >>> 1) & 0x55555555);
+	i = (i & 0x33333333) + ((i >>> 2) & 0x33333333);
+	return (i + (i >>> 8) + (i >>> 4)) & 0x0f;
+}
+
+function get4Parity(idx) {
+	var p = 0;
+	for (var i=2; i>=0; i--) {
+		p += idx % (4-i);
+		idx = ~~(idx / (4-i));
+	}
+	p &= 1;
+	return p;
+}
+
+function get8Parity(idx) {
+	var p = 0;
+	for (var i=6; i>=0; i--) {
+		p += idx % (8-i);
+		idx = ~~(idx / (8-i));
+	}
+	p &= 1;
+	return p;
+}
+
+function get12Parity(idx) {
+	var p = 0;
+	for (var i=10; i>=0; i--) {
+		p += idx % (12-i);
+		idx = ~~(idx / (12-i));
+	}
+	p &= 1;
+	return p;
+}
+
+
+function binarySearch(arr, key) {
+	var length = arr.length;
+	if (key <= arr[length-1]) {
+		var l = 0;
+		var r = length-1;
+		while (l <= r) {
+			var mid = (l+r)>>>1;
+			var val = arr[mid];
+			if (key > val) {
+				l = mid + 1;
+			} else if (key < val) {
+				r = mid - 1;
+			} else {
+				return (mid);
+			}
+		}
+	}
+	return 0xffff;
+}
+
+var fact = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800, 39916800, 479001600];
+var perm3 = [[11, 10, 9], [10, 11, 9], [11, 9, 10], [9, 11, 10], [10, 9, 11], [9, 10, 11]];
+var ud2std = [0, 1, 2, 4, 7, 9, 10, 11, 13, 16];
+var std2ud = createArray(18);
+var Cnk = createArrays(12, 13);
+var move2str = ["U ", "U2", "U'", "R ", "R2", "R'", "F ", "F2", "F'", "D ", "D2", "D'", "L ", "L2", "L'", "B ", "B2", "B'"];
+var urfMove = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,16,17], 
+											[6, 7, 8, 0, 1, 2, 3, 4, 5,15,16,17, 9,10,11,12,13,14],
+											[3, 4, 5, 6, 7, 8, 0, 1, 2,12,13,14,15,16,17, 9,10,11],
+											[2, 1, 0, 5, 4, 3, 8, 7, 6,11,10, 9,14,13,12,17,16,15], 
+											[8, 7, 6, 2, 1, 0, 5, 4, 3,17,16,15,11,10, 9,14,13,12],
+											[5, 4, 3, 8, 7, 6, 2, 1, 0,14,13,12,17,16,15,11,10, 9]];
+for (var i=0; i<12; i++) {
+	Cnk[i][0] = 1;
+	Cnk[i][i] = 1;
+	Cnk[i][i+1] = 0;
+	for (var j=1; j<i; j++) {
+		Cnk[i][j] = (Cnk[i-1][j-1] + Cnk[i-1][j]);
+	}
+}
+for (var i=0; i<10; i++) {
+	std2ud[ud2std[i]] = i;
+}
+
+var ckmv = Array(19);//new boolean[19][18];
+var ckmv2 = Array(11);//new boolean[11][10];
+ckmv[18] = Array(18);
+ckmv2[10] = Array(10);
+for (var i=0; i<18; i++) {
+	ckmv[i] = Array(18);
+	for (var j=0; j<18; j++) {
+		ckmv[i][j] = (~~(i/3) == ~~(j/3)) || ((~~(i/3)%3 == ~~(j/3)%3) && (i>=j));
+	}
+	ckmv[18][i] = false;
+}
+for (var i=0; i<10; i++) {
+	ckmv2[i] = Array(10);
+	for (var j=0; j<10; j++) {
+		ckmv2[i][j] = ckmv[ud2std[i]][ud2std[j]];
+	}
+	ckmv2[10][i] = false;
+}
+
+
+//********************************************************************************//
+
+function CubieCube() {
+	this.cp = [0, 1, 2, 3, 4, 5, 6, 7];
+	this.co = [0, 0, 0, 0, 0, 0, 0, 0];
+	this.ep = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+	this.eo = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+	this.getFlip = function getFlip() {
+		var idx = 0;
+		for (var i=0; i<11; i++) {
+			idx |= this.eo[i] << i;
+		}
+		return idx;
+	}
+	
+	this.getFlipSym = function getFlipSym() {
+		if (FlipR2S != 0) {
+			return FlipR2S[this.getFlip()];
+		}
+		for (var k=0; k<16; k+=2) {
+			EdgeConjugate(this, SymInv[k], temps);
+			var idx = binarySearch(FlipS2R, temps.getFlip());
+			if (idx != 0xffff) {
+				return ((idx << 3) | (k >>> 1));
+			}
+		}
+		return 0;
+	}
+
+	this.setFlip = function setFlip(idx) {
+		this.eo[11] = bitOdd(idx);
+		for (var i=0; i<11; i++) {
+			this.eo[i] = idx & 1;
+			idx >>>= 1;
+		}
+	}
+	
+	this.getTwist = function getTwist() {
+		var idx = 0;
+		for (var i=0; i<7; i++) {
+			idx *= 3;
+			idx += this.co[i];
+		}
+		return idx;
+	}
+	
+	this.getTwistSym = function getTwistSym() {
+		if (TwistR2S != null) {
+			return TwistR2S[this.getTwist()];
+		}
+		for (var k=0; k<16; k+=2) {
+			CornConjugate(this, SymInv[k], temps);
+			idx = binarySearch(TwistS2R, temps.getTwist());
+			if (idx != 0xffff) {
+				return ((idx << 3) | (k >>> 1));
+			}
+		}
+		return 0;
+	}
+
+
+	this.setTwist = function setTwist(idx) {
+		var twst = 0;
+		for (var i=6; i>=0; i--) {
+			twst += this.co[i] = idx % 3;
+			idx = ~~(idx/3);
+		}
+		this.co[7] = (15 - twst) % 3;
+	}
+	
+	this.getUDSlice = function getUDSlice() {
+		var idx = 0;
+		var r = 4;
+		for (var i=0; i<12; i++) {
+			if (this.ep[i] >= 8) {
+				idx += Cnk[11-i][r];
+				r--;
+			}
+		}
+		return idx;
+	}
+
+	this.setUDSlice = function setUDSlice(idx) {
+		var r = 4;
+		for (var i=0; i<12; i++) {
+			if (idx >= Cnk[11-i][r]) {
+				idx -= Cnk[11-i][r];
+				r--;
+				this.ep[i] = (11-r);
+			} else {
+				this.ep[i] = (i+r-4);
+			}
+		}
+	}
+	this.getMPerm = function getMPerm() {
+		var m = (1 << this.ep[11]);		
+		var idx = 0;
+		for (var i=10; i>=8; --i) {
+			var t = 1 << this.ep[i];
+			idx += bitCount(m & (t - 1)) * fact[11-i];
+			m |= t;
+		}
+		return idx;
+	}	
+	this.setMPerm = function setMPerm(idx) {
+		this.ep[11] = 8;
+		for (var i=10; i>=8; i--) {
+			this.ep[i] = (idx % (12-i) + 8);
+			idx = ~~(idx / (12-i));
+			for (var j=i+1; j<12; j++) {
+				if (this.ep[j] >= this.ep[i])
+					this.ep[j]++;
+			}
+		}	
+	}
+	
+	this.getMid3 = function getMid3() {
+		var idxA = 0;
+		var idxB = 0;
+		var mask = 0;
+		var r = 3;
+		for (var i=11; i>=0; i--) {
+			if (this.ep[i] >= 9) {
+				idxA += Cnk[i][r--];
+				var t = 1 << this.ep[i];
+				idxB += bitCount(mask & (t - 1)) * fact[2-r];
+				mask |= t;
+			}
+		}
+		return (idxA * 6 + idxB);
+	}
+	
+	this.setMid3 = function setMid3(idxA) {
+		var edge = perm3[idxA % 6];
+		idxA = ~~(idxA / 6);
+		var r = 3;
+		for (var i=11; i>=0; i--) {
+			if (idxA >= Cnk[i][r]) {
+				idxA -= Cnk[i][r--];
+				this.ep[i] = edge[2-r];
+			} else {
+				this.ep[i] = (8-i+r);
+			}
+		}	
+	}
+	
+	this.getURtoUL = function getURtoUL() {
+		var idxA = 0;
+		var idxB = 0;
+		var mask = 0;
+		var r = 3;
+		for (var i=11; i>=0; i--) {
+			if (this.ep[i] <= 2) {
+				idxA += Cnk[i][r--];
+				var t = 1 << this.ep[i];
+				idxB += bitCount(mask & (t - 1)) * fact[2-r];
+				mask |= t;
+			}
+		}
+		return (idxA * 6 + idxB);	
+	}
+
+	this.getDRtoDL = function getDRtoDL() {
+		var idxA = 0;
+		var idxB = 0;
+		var mask = 0;
+		var r = 3;
+		for (var i=11; i>=0; i--) {
+			if (4 <= this.ep[i] && this.ep[i] <= 6) {
+				idxA += Cnk[i][r--];
+				var t = 1 << this.ep[i];
+				idxB += bitCount(mask & (t - 1)) * fact[2-r];
+				mask |= t;
+			}
+		}
+		return (idxA * 6 + idxB);	
+	}	
+
+	this.setEdgePerm = function setEdgePerm(idx) {
+		this.ep[11] = 0;
+		for (var i=10; i>=0; i--) {
+			this.ep[i] = (idx % (12-i));
+			idx = ~~(idx/(12-i));
+			for (var j=i+1; j<12; j++) {
+				if (this.ep[j] >= this.ep[i])
+					this.ep[j]++;
+			}
+		}			
+	}
+	
+	this.getEdgePerm = function getEdgePerm() {
+		var m = (1 << ep[11]);		
+		var idx = 0;
+		for (var i=10; i>=0; --i) {
+			var t = 1 << this.ep[i];
+			idx += bitCount(m & (t - 1)) * fact[11-i];
+			m |= t;
+		}
+		return idx;		
+	}
+
+	this.getCPermSym = function getCPermSym() {
+		if (EPermR2S != null) {
+			var idx = EPermR2S[get8Perm(this.cp)];
+			idx ^= e2c[idx&0x0f];
+			return idx;
+		}
+		for (var k=0; k<16; k++) {
+			CornConjugate(this, SymInv[k], temps);
+			var idx = binarySearch(CPermS2R, get8Perm(temps.cp));
+			if (idx != 0xffff) {
+				return ((idx << 4) | k);
+			}
+		}
+		return 0;
+	}
+	
+	this.getEPermSym = function getEPermSym() {	
+		if (EPermR2S != null) {
+			return EPermR2S[get8Perm(this.ep)];
+		}
+		for (var k=0; k<16; k++) {
+			EdgeConjugate(this, SymInv[k], temps);
+			var idx = binarySearch(EPermS2R, get8Perm(temps.ep));
+			if (idx != 0xffff) {
+				return (char) ((idx << 4) | k);
+			}
+		}
+		return 0;
+	}	
+
+	this.URFConjugate = function URFConjugate() {
+		CornMult(urf2, this, temps);
+		CornMult(temps, urf1, this);		
+		EdgeMult(urf2, this, temps);
+		EdgeMult(temps, urf1, this);		    		
+	}
+	
+	this.invCubieCube = function invCubieCube() {
+		for (var edge=0; edge<12; edge++)
+			temps.ep[this.ep[edge]] = edge;
+		for (var edge=0; edge<12; edge++)
+			temps.eo[edge] = this.eo[temps.ep[edge]];
+		for (var corn=0; corn<8; corn++)
+			temps.cp[this.cp[corn]] = corn;
+		for (var corn=0; corn<8; corn++) {
+			var ori = this.co[temps.cp[corn]];
+			temps.co[corn] = -ori;
+			if (temps.co[corn] < 0)
+				temps.co[corn] += 3;
+		}
+		this.copy(temps);
+	}
+
+
+	this.init = function init(cperm, twist, eperm, flip) {
+		set8Perm(this.cp, cperm);
+		this.setTwist(twist);
+		this.setEdgePerm(eperm);
+		this.setFlip(flip);
+	}
+	
+	this.copy = function copy(c) {
+		for (var i=0; i<8; i++) {
+			this.cp[i] = c.cp[i];
+			this.co[i] = c.co[i];
+		}
+		for (var i = 0; i < 12; i++) {
+			this.ep[i] = c.ep[i];
+			this.eo[i] = c.eo[i];
+		}
+	}
+}
+
+const cctemp = new CubieCube();
+const temps = new CubieCube();
+
+function set8Perm(arr, idx) {
+	var val = 0x76543210;
+	for (var i=0; i<7; i++) {
+		var p = fact[7-i];
+		var v = ~~(idx / p);
+		idx %= p;
+		v <<= 2;
+		arr[i] = ((val >> v) & 7);
+		var m = (1 << v) - 1;
+		val = (val & m) + ((val >> 4) & ~m);
+	}
+	arr[7] = val;
+}
+
+function get8Perm(arr) {
+	var idx = 0;
+	var val = 0x76543210;
+	for (var i=0; i<7; i++) {
+		var v = arr[i] << 2;
+		idx = (8 - i) * idx + ((val >> v) & 7);
+		val -= 0x11111110 << v;
+	}
+	return idx;	
+}
+
+function CornMult(a, b, prod) {
+	for (var corn=0; corn<8; corn++) {
+		prod.cp[corn] = a.cp[b.cp[corn]];
+		var oriA = a.co[b.cp[corn]];
+		var oriB = b.co[corn];
+		var ori = oriA;
+		ori += (oriA<3) ? oriB : 3-oriB;
+		ori %= 3;
+		if (oriA < 3 ^ oriB < 3) {
+			ori += 3;
+		}
+		prod.co[corn] = ori;
+	}
+}	
+
+function EdgeMult(a, b, prod) {
+	for (var ed=0; ed<12; ed++) {
+		prod.ep[ed] = a.ep[b.ep[ed]];
+		prod.eo[ed] = (b.eo[ed] ^ a.eo[b.ep[ed]]);
+	}
+}
+
+function CornConjugate(a, idx, b) {
+	CornMult(CubeSym[SymInv[idx]], a, cctemp);
+	CornMult(cctemp, CubeSym[idx], b);		
+}
+
+function EdgeConjugate(a, idx, b) {
+	EdgeMult(CubeSym[SymInv[idx]], a, cctemp);
+	EdgeMult(cctemp, CubeSym[idx], b);		
+}
+
+var CubeSym = Array(16);
+var moveCube = Array(18);
+var SymInv = Array(16);
+var SymMult = Array(16);
+var SymMove = Array(16);
+var Sym8Mult = Array(8);
+var Sym8Move = Array(8);
+var Sym8MultInv = Array(8);
+var SymMoveUD = Array(16);
+var FlipS2R = Array(336);
+var TwistS2R = Array(324);
+var CPermS2R = Array(2768);
+var EPermS2R = CPermS2R;
+var FlipR2S = Array(2048);
+var TwistR2S = Array(2187);
+var EPermR2S = createArray(40320);
+for (var i=0; i<40320; i++) {
+	EPermR2S[i] = 0;
+}
+var MtoEPerm = Array(40320);
+var merge = Array(56);
+var e2c = [0, 0, 0, 0, 1, 3, 1, 3, 1, 3, 1, 3, 0, 0, 0, 0];
+const urf1 = new CubieCube();
+urf1.init(2531, 1373, 67026819, 1877);
+const urf2 = new CubieCube();
+urf2.init(2089, 1906, 322752913, 255);
+
+
+function CubieInit() {
+	var mc = Array(6);
+	mc[0] = new CubieCube();
+	mc[0].init(15120, 0, 119750400, 0);
+	mc[1] = new CubieCube();
+	mc[1].init(21021, 1494, 323403417, 0);
+	mc[2] = new CubieCube();
+	mc[2].init(8064, 1236, 29441808, 802);
+	mc[3] = new CubieCube();
+	mc[3].init(9, 0, 5880, 0);
+	mc[4] = new CubieCube();
+	mc[4].init(1230, 412, 2949660, 0);
+	mc[5] = new CubieCube();
+	mc[5].init(224, 137, 328552, 1160);
+	for (var m=0; m<6; m++) {
+		moveCube[m*3] = mc[m];
+		for (var p=0; p<2; p++) {
+			moveCube[m*3+p+1] = new CubieCube();
+			EdgeMult(moveCube[m*3+p], mc[m], moveCube[m*3+p+1]);
+			CornMult(moveCube[m*3+p], mc[m], moveCube[m*3+p+1]);
+		}
+	}
+	var c = new CubieCube();
+	var d = new CubieCube();
+	var temp;
+	var f2 = new CubieCube();
+	f2.init(28783, 0, 259268407, 0);
+	var u4 = new CubieCube();
+	u4.init(15138, 0, 119765538, 1792);
+	var lr2 = new CubieCube();
+	lr2.init(5167, 0, 83473207, 0);
+	lr2.co = [ 3, 3, 3, 3, 3, 3, 3, 3 ];
+	for (var i=0; i<16; i++) {
+		SymMult[i] = Array(16);
+		SymMove[i] = Array(18);
+		SymMoveUD[i] = Array(10);
+		CubeSym[i] = new CubieCube();
+		CubeSym[i].copy(c);
+		CornMult(c, u4, d);
+		EdgeMult(c, u4, d);
+		temp = d;	d = c;	c = temp;
+		if (i % 4 == 3) {
+			CornMult(c, lr2, d);
+			EdgeMult(c, lr2, d);
+			temp = d;	d = c;	c = temp;				
+		}
+		if (i % 8 == 7) {
+			CornMult(c, f2, d);
+			EdgeMult(c, f2, d);
+			temp = d;	d = c;	c = temp;
+		}
+	}
+
+	for (var j=0; j<16; j++) {
+		for (var k=0; k<16; k++) {
+			CornMult(CubeSym[j], CubeSym[k], c);
+			if (c.cp[0] == 0 && c.cp[1] == 1 && c.cp[2] == 2) {
+				SymInv[j] = k;
+				break;
+			}
+		}
+	}
+	for (var i=0; i<16; i++) {
+		for (var j=0; j<16; j++) {
+			CornMult(CubeSym[i], CubeSym[j], c);
+			for (var k=0; k<16; k++) {
+				if (CubeSym[k].cp[0] == c.cp[0] && CubeSym[k].cp[1] == c.cp[1] && CubeSym[k].cp[2] == c.cp[2]) {
+					SymMult[i][j] = k;
+					break;
+				}
+			}
+		}
+	}
+	for (var j=0; j<18; j++) {
+		for (var s=0; s<16; s++) {
+			CornConjugate(moveCube[j], SymInv[s], c);
+			for (var m=0; m<18; m++) {
+				var found = 1;
+				for (var i=0; i<8; i++) {
+					if (c.cp[i] != moveCube[m].cp[i] || c.co[i] != moveCube[m].co[i]) {
+						found = 0;
+						break;
+					}
+				}
+				if (found) {
+					SymMove[s][j] = m;
+				}
+			}
+		}
+	}
+	for (var j=0; j<10; j++) {
+		for (var s=0; s<16; s++) {
+			SymMoveUD[s][j] = std2ud[SymMove[s][ud2std[j]]];
+		}
+	}
+	for (var j=0; j<8; j++) {
+		Sym8Mult[j] = Array(8);
+		Sym8Move[j] = Array(18);
+		Sym8MultInv[j] = Array(8);
+		for (var s=0; s<8; s++) {
+			Sym8Mult[j][s] = (SymMult[j<<1][s<<1]>>>1);
+		}
+	}
+	for (var j=0; j<18; j++) {
+		for (var s=0; s<8; s++) {
+			Sym8Move[s][j] = SymMove[s<<1][j];
+		}
+	}
+	for (var j=0; j<8; j++) {
+		for (var s=0; s<8; s++) {
+			Sym8MultInv[j][s] = Sym8Mult[j][SymInv[s<<1]>>1];
+		}
+	}
+
+	const occ = new Array(1260);
+
+	var count = 0;
+	for (var i=0; i<64; occ[i++] = 0);
+
+	for (var i=0; i<2048; i++) {
+		if ((occ[i>>>5]&(1<<(i&0x1f))) == 0) {
+			c.setFlip(i);
+			for (var s=0; s<16; s+=2) {
+				EdgeConjugate(c, s, d);
+				var idx = d.getFlip();
+				occ[idx>>>5] |= 1<<(idx&0x1f);
+				FlipR2S[idx] = ((count << 3) | (s >>> 1));
+			}
+			FlipS2R[count++] = i;
+		}
+	}
+//	alert(count);
+	count = 0;
+	for (var i=0; i<69; occ[i++] = 0);
+	for (var i=0; i<2187; i++) {
+		if ((occ[i>>>5]&(1<<(i&0x1f))) == 0) {
+			c.setTwist(i);
+			for (var s=0; s<16; s+=2) {
+				CornConjugate(c, s, d);
+				var idx = d.getTwist();
+				occ[idx>>>5] |= 1<<(idx&0x1f);
+				TwistR2S[idx] =  ((count << 3) | (s >>> 1));
+			}
+			TwistS2R[count++] = i;
+		}
+	}
+//	alert(count);
+
+	var mask = Array(56);
+	for (var i=0; i<56; i++) {
+		mask[i] = Array(2);
+		merge[i] = Array(56);
+	}
+	for (var i=0; i<40320; i++) {
+		set8Perm(c.ep, i);
+		var a = ~~(c.getURtoUL() / 6);
+		var b = ~~(c.getDRtoDL() / 6);
+		mask[a][b>>>5] |= 1 << (b&0x1f);
+	}
+	
+	for (var i=0; i<56; i++) {
+		count = 0;
+		for (var j=0; j<56; j++) {
+			if ((mask[i][j>>>5]&(1<<(j&0x1f))) != 0) {
+				merge[i][j] = count++;
+			}
+		}
+	}
+	count = 0;
+	for (var i=0; i<1260; occ[i++] = 0);
+	for (var i=0; i<40320; i++) {
+		if ((occ[i>>>5]&(1<<(i&0x1f))) == 0) {
+			set8Perm(c.ep, i);
+			for (var s=0; s<16; s++) {
+				EdgeConjugate(c, s, d);
+				var idx = get8Perm(d.ep);
+				occ[idx>>>5] |= 1<<(idx&0x1f);
+				var a = d.getURtoUL();
+				var b = d.getDRtoDL();
+				var m = (merge[~~(a/6)][~~(b/6)] * 4032 + a * 12 + b % 6 * 2 + get8Parity(idx));
+				MtoEPerm[m] = (count << 4 | s);
+				EPermR2S[idx] = (count << 4 | s);
+			}
+			EPermS2R[count++] = i;
+		}
+	}
+}
+
+var UDSliceMove = Array(495);//new char[495][18];
+var TwistMove = Array(324);//new char[324][18];
+var FlipMove = Array(336);//new char[336][18];
+var UDSliceConj = Array(495);//new char[495][8];
+var UDSliceTwistPrun = Array(495*324);//new byte[495 * 324];
+var UDSliceFlipPrun = Array(495*336);//new byte[495 * 336];
+	
+var TwistFlipPrun = Array(336*324*8);//new byte[336 * 324 * 8];
+	
+	//phase1to2
+var Mid3Move = Array(1320);//new char[1320][18];
+var Mid32MPerm = Array(24);//new byte[24];
+var CParity = Array(87);//new byte[2768/8];
+
+	//phase2
+var CPermMove = Array(2768);//new char[2768][18];
+var EPermMove = Array(2768);//new char[2768][10];
+var MPermMove = Array(24);//new byte[24][10];
+var MPermConj = Array(24);//new byte[24][16];
+var MCPermPrun = Array(24*2768);//new byte[24*2768];
+var MEPermPrun = Array(24*2768);//new byte[24*2768];
+
+
+function CoordInit() {
+	var c = new CubieCube();
+	var d = new CubieCube();
+	var i, j;
+	for (i=0; i<2768; i++) {
+		CPermMove[i] = Array(18);
+		set8Perm(c.cp, CPermS2R[i]);
+		for (j=0; j<18; j++) {
+			CornMult(c, moveCube[j], d);
+			CPermMove[i][j] = d.getCPermSym();
+		}
+	}		
+	for (i=0; i<2768; i++) {
+		EPermMove[i] = Array(10);
+		set8Perm(c.ep, EPermS2R[i]);
+		for (j=0; j<10; j++) {
+			EdgeMult(c, moveCube[ud2std[j]], d);
+			EPermMove[i][j] = d.getEPermSym();
+		}
+	}
+	for (i=0; i<336; i++) {
+		FlipMove[i] = Array(18);
+		c.setFlip(FlipS2R[i]);
+		for (j=0; j<18; j++) {
+			EdgeMult(c, moveCube[j], d);
+			FlipMove[i][j] = d.getFlipSym();
+		}
+	}
+	for (i=0; i<324; i++) {
+		TwistMove[i] = Array(18);
+		c.setTwist(TwistS2R[i]);
+		for (j=0; j<18; j++) {
+			CornMult(c, moveCube[j], d);
+			TwistMove[i][j] = d.getTwistSym();
+		}
+	}
+	for (i=0; i<495; i++) {
+		UDSliceMove[i] = Array(18);
+		c.setUDSlice(i);
+		for (j=0; j<18; j++) {
+			EdgeMult(c, moveCube[j], d);
+			UDSliceMove[i][j] = d.getUDSlice();
+		}
+	}
+	for (i=0; i<495; i++) {
+		UDSliceConj[i] = Array(8);
+		c.setUDSlice(i);
+		for (j=0; j<16; j+=2) {
+			EdgeConjugate(c, SymInv[j], d);
+			UDSliceConj[i][j>>>1] = d.getUDSlice();
+		}
+	}
+	for (i=0; i<1320; i++) {
+		Mid3Move[i] = Array(18);
+		c.setMid3(i);
+		for (j=0; j<18; j++) {
+			EdgeMult(c, moveCube[j], d);
+			Mid3Move[i][j] = d.getMid3();
+		}
+	}	
+	for (i=0; i<24; i++) {
+		c.setMPerm(i);
+		Mid32MPerm[c.getMid3() % 24] = i;
+	}
+	for (i=0; i<2768; i++) {
+		CParity[i>>>3] |= (get8Parity(CPermS2R[i])) << (i & 7);
+	}
+	for (i=0; i<24; i++) {
+		MPermMove[i] = Array(10);
+		c.setMPerm(i);
+		for (j=0; j<10; j++) {
+			EdgeMult(c, moveCube[ud2std[j]], d);
+			MPermMove[i][j] = d.getMPerm();
+		}
+	}		
+	for (i=0; i<24; i++) {
+		MPermConj[i] = Array(16);
+		c.setMPerm(i);
+		for (j=0; j<16; j++) {
+			EdgeConjugate(c, SymInv[j], d);
+			MPermConj[i][j] = d.getMPerm();
+		}
+	}
+	
+	var SymState = Array(324);
+	for (i=0; i<324; i++) {
+		c.setTwist(TwistS2R[i]);
+		for (var j=0; j<8; j++) {
+			CornConjugate(c, j<<1, d);
+			if (binarySearch(TwistS2R, d.getTwist()) != 0xffff) {
+				SymState[i] |= (1 << j);
+			}
+		}
+	}
+	var SymStateF = Array(324);
+	for (i=0; i<336; i++) {
+		c.setFlip(FlipS2R[i]);
+		for (var j=0; j<8; j++) {
+			EdgeConjugate(c, j<<1, d);
+			if (binarySearch(FlipS2R, d.getFlip()) != 0xffff) {
+				SymStateF[i] |= (1 << j);
+			}
+		}
+	}		
+	for (i=0; i<336*324*8; i++) {
+		TwistFlipPrun[i] = -1;
+	}
+	for (i=0; i<8; i++) {
+		TwistFlipPrun[i] = 0;
+	}
+	var depth = 0;
+	var done = 8;
+	var inv;
+	var select;
+	var check;
+	
+	while (done < 336*324*8) {
+		inv = depth > 6;
+		select = inv ? -1 : depth;
+		check = inv ? depth : -1;
+		depth++;
+		for (i=0; i<336*324*8; i++) {
+			if (TwistFlipPrun[i] != select)
+				continue;
+			var twist = ~~(i / 2688);
+			var flip = i % 2688;
+			var fsym = i & 7;
+			flip >>>= 3;
+			for (var m=0; m<18; m++) {
+				var twistx = TwistMove[twist][m];
+				var tsymx = twistx & 7;
+				twistx >>>= 3;
+				var flipx = FlipMove[flip][Sym8Move[fsym][m]];
+				var fsymx = Sym8MultInv[Sym8Mult[flipx & 7][fsym]][tsymx];
+				flipx >>>= 3;
+				var idx = twistx * 2688 + (flipx << 3 | fsymx);
+				if (TwistFlipPrun[idx] == check) {
+					done++;
+					if (inv) {
+						TwistFlipPrun[i] = depth;
+						break;
+					} else {
+						TwistFlipPrun[idx] = depth;
+						var sym = SymState[twistx];
+						var symF = SymStateF[flipx];
+						if (sym != 1 || symF != 1) {
+							for (var j=0; j<8; j++, symF >>= 1) {
+								if ((symF & 1) == 1) {
+									var fsymxx = Sym8MultInv[fsymx][j];
+									for (var k=0; k<8; k++) {
+										if ((sym & (1 << k)) != 0) {
+											var idxx = twistx * 2688 + (flipx << 3 | Sym8MultInv[fsymxx][k]);
+											if (TwistFlipPrun[idxx] == -1) {
+												TwistFlipPrun[idxx] = depth;
+												done++;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+//			System.out.println(String.format("%2d%10d", depth, done));
+	}
+	for (i=0; i<495*324; i++) {
+		UDSliceTwistPrun[i] = -1;
+	}
+	UDSliceTwistPrun[0] = 0;
+	depth = 0;
+	done = 1;
+	while (done < 495 * 324) {
+		inv = depth > 6;
+		select = inv ? -1 : depth;
+		check = inv ? depth : -1;
+		depth++;
+		for (i=0; i<495*324; i++) {
+			if (UDSliceTwistPrun[i] == select) {
+				var slice = i % 495;
+				var twist = ~~(i / 495);
+				for (var m=0; m<18; m++) {
+					var twistx = TwistMove[twist][m];
+					var symx = twistx & 7;
+					var slicex = UDSliceConj[UDSliceMove[slice][m]][symx];
+					twistx >>>= 3;
+					var idx = twistx * 495 + slicex;
+					if (UDSliceTwistPrun[idx] == check) {
+						done++;
+						if (inv) {
+							UDSliceTwistPrun[i] = depth;
+							break;
+						} else {
+							UDSliceTwistPrun[idx] = depth;
+							var sym = SymState[twistx];
+							if (sym != 1) {
+								for (var j=1; j<8; j++) {
+									sym >>= 1;
+									if ((sym & 1) == 1) {
+										var idxx = twistx * 495 + UDSliceConj[slicex][j];
+										if (UDSliceTwistPrun[idxx] == -1) {
+											UDSliceTwistPrun[idxx] = depth;
+											done++;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+//			System.out.println(String.format("%2d%10d", depth, done));
+	}		
+
+	for (i=0; i<495*336; i++) {
+		UDSliceFlipPrun[i] = -1;
+	}
+	UDSliceFlipPrun[0] = 0;
+	depth = 0;
+	done = 1;
+	while (done < 495 * 336) {
+		inv = depth > 6;
+		select = inv ? -1 : depth;
+		check = inv ? depth : -1;
+		depth++;
+		for (i=0; i<495*336; i++) {
+			if (UDSliceFlipPrun[i] == select) {
+				var slice = i % 495;
+				var flip = ~~(i / 495);
+				for (var m=0; m<18; m++) {
+					var flipx = FlipMove[flip][m];
+					var symx = flipx & 7;
+					var slicex = UDSliceConj[UDSliceMove[slice][m]][symx];
+					flipx >>>= 3;
+					var idx = flipx * 495 + slicex;
+					if (UDSliceFlipPrun[idx] == check) {
+						done++;
+						if (inv) {
+							UDSliceFlipPrun[i] = depth;
+							break;
+						} else {
+							UDSliceFlipPrun[idx] = depth;
+							var sym = SymStateF[flipx];
+							if (sym != 1) {
+								for (var j=1; j<8; j++) {
+									sym >>= 1;
+									if ((sym & 1) == 1) {
+										var idxx = flipx * 495 + UDSliceConj[slicex][j];
+										if (UDSliceFlipPrun[idxx] == -1) {
+											UDSliceFlipPrun[idxx] = depth;
+											done++;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+//			depth++;
+//			System.out.println(String.format("%2d%10d", depth, done));
+	}	
+	
+	SymState = Array(2768);
+	for (i=0; i<2768; i++) {
+		set8Perm(c.ep, EPermS2R[i]);
+		for (j=1; j<16; j++) {
+			EdgeConjugate(c, j, d);
+			if (binarySearch(EPermS2R, get8Perm(d.ep)) != 0xffff) {
+				SymState[i] |= (1 << j);
+			}
+		}
+	}
+	for (i=0; i<24*2768; i++) {
+		MEPermPrun[i] = -1;
+	}
+	MEPermPrun[0] = 0;
+	while (done < 24*2768) {
+		inv = depth > 7;
+		select = inv ? -1 : depth;
+		check = inv ? depth : -1;
+		depth++;
+		for (i=0; i<24*2768; i++) {
+			if (MEPermPrun[i] == select) {
+				var mid = i % 24;
+				var edge = ~~(i / 24);
+				for (var m=0; m<10; m++) {
+					var edgex = EPermMove[edge][m];
+					var symx = edgex & 15;
+					var midx = MPermConj[MPermMove[mid][m]][symx];
+					edgex >>>= 4;
+					var idx = edgex * 24 + midx;
+					if (MEPermPrun[idx] == check) {
+						done++;
+						if (inv) {
+							MEPermPrun[i] = depth;
+							break;
+						} else {
+							MEPermPrun[idx] = depth;
+							var sym = SymState[edgex];
+							if (sym != 0) {
+								for (j=1; j<16; j++) {
+									sym >>= 1;
+									if ((sym & 1) == 1) {
+										var idxx = edgex * 24 + MPermConj[midx][j];
+										if (MEPermPrun[idxx] == -1) {
+											MEPermPrun[idxx] = depth;
+											done++;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+//			System.out.println(String.format("%2d%10d", depth, done));
+	}		
+		
+	for (i=0; i<24*2768; i++) {
+		MCPermPrun[i] = -1;
+	}
+	MCPermPrun[0] = 0;
+	depth = 0;
+	done = 1;
+	while (done < 24*2768) {
+		inv = depth > 7;
+		select = inv ? -1 : depth;
+		check = inv ? depth : -1;
+		depth++;
+		for (i=0; i<24*2768; i++) {
+			if (MCPermPrun[i] == select) {
+				var mid = i % 24;
+				var corn = ~~(i / 24);
+				for (var m=0; m<10; m++) {
+					var cornx = CPermMove[corn][ud2std[m]];
+					var symx = (cornx & 15);
+					var midx = MPermConj[MPermMove[mid][m]][symx];
+					cornx >>>= 4;
+					var idx = cornx * 24 + midx;
+					if (MCPermPrun[idx] == check) {
+						done++;
+						if (inv) {
+							MCPermPrun[i] = depth;
+							break;
+						} else {
+							MCPermPrun[idx] = depth;
+							var sym = SymState[cornx];
+							if (sym != 0) {
+								for (j=1; j<16; j++) {
+									sym >>= 1;
+									if ((sym & 1) == 1) {
+										var idxx = cornx * 24 + MPermConj[midx][j ^ e2c[j]];
+										if (MCPermPrun[idxx] == -1) {
+											MCPermPrun[idxx] = depth;
+											done++;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+//			System.out.println(String.format("%2d%10d", depth, done));
+	}
+}					
+
+function randomCube() {
+	var eperm;
+	var cperm;
+	do {
+		eperm = randomBelow(479001600);
+		cperm = randomBelow(40320);
+	} while (((get8Parity(cperm) ^ get12Parity(eperm))) != 0);
+	var c = new CubieCube();
+	c.init(cperm, randomBelow(2187), eperm, randomBelow(2048));
+	return c;
+}
+
+var move = Array(31);
+
+var corn = Array(20);
+var csym = Array(20);
+var mid3 = Array(20);
+var e1 = Array(20);
+var e2 = Array(20);
+var urfidx;
+
+var twist = Array(6);
+var tsym = Array(6);
+var flip = Array(6);
+var fsym = Array(6);
+var slice = Array(6);
+var corn0 = Array(6);
+var csym0 = Array(6);
+var mid30 = Array(6);
+var e10 = Array(6);
+var e20 = Array(6);
+var prun = Array(6);
+
+var length1 = 0;
+var maxlength2 = 0;
+var sol = 999;
+var valid1 = 0;
+var valid2 = 0;
+var solution = "";
+var useSeparator = false;
+
+function Solve(c) {
+	c.temps = new CubieCube();
+	for (var i=0; i<6; i++) {
+		twist[i] = c.getTwistSym();
+		tsym[i] = twist[i] & 7;
+		twist[i] >>>= 3;
+		flip[i] = c.getFlipSym();
+		fsym[i] = flip[i] & 7;
+		flip[i] >>>= 3;
+		slice[i] = c.getUDSlice();
+		corn0[i] = c.getCPermSym();
+		csym0[i] = corn0[i] & 15;
+		corn0[i] >>>= 4;
+		mid30[i] = c.getMid3();
+		e10[i] = c.getURtoUL();
+		e20[i] = c.getDRtoDL();
+		prun[i] = Math.max(Math.max(UDSliceTwistPrun[twist[i] * 495 + UDSliceConj[slice[i]][tsym[i]]],
+						UDSliceFlipPrun[flip[i] * 495 + UDSliceConj[slice[i]][fsym[i]]]),
+						TwistFlipPrun[twist[i] * 2688 + (flip[i] << 3 | Sym8MultInv[fsym[i]][tsym[i]])]);
+		c.URFConjugate();
+		if (i==2) {
+			c.invCubieCube();
+		}
+	}
+	solution = null;
+	sol = 22;
+	for (length1=0; length1<sol; length1++) {
+		maxlength2 = Math.min(sol/2+1, sol-length1);
+		for (urfidx=0; urfidx<6; urfidx++) {
+			corn[0] = corn0[urfidx];
+			csym[0] = csym0[urfidx];
+			mid3[0] = mid30[urfidx];
+			e1[0] = e10[urfidx];
+			e2[0] = e20[urfidx];
+			if ((prun[urfidx] <= length1)
+					&& phase1(twist[urfidx], tsym[urfidx], flip[urfidx], fsym[urfidx],
+								slice[urfidx], length1, 18)) {
+				if (solution == null) {
+					return "Error 8";
+				} else {
+					return solution;
+				}
+			}
+		}
+	}
+	return "Error 7";
+}
+
+function phase1(twist, tsym, flip, fsym, slice, maxl, lm) {
+	if (twist==0 && flip==0 && slice==0 && maxl < 5) {
+		return maxl == 0 && init2();
+	}
+	for (var m=0; m<18; m++) {
+		if (ckmv[lm][m]) {
+			m+=2;
+			continue;
+		}
+		var slicex = UDSliceMove[slice][m];
+		var twistx = TwistMove[twist][Sym8Move[tsym][m]];
+		var tsymx = Sym8Mult[twistx & 7][tsym];
+		twistx >>>= 3;
+		if (UDSliceTwistPrun[twistx * 495 + UDSliceConj[slicex][tsymx]] >= maxl) {
+			continue;
+		}
+		var flipx = FlipMove[flip][Sym8Move[fsym][m]];
+		var fsymx = Sym8Mult[flipx & 7][fsym];
+		flipx >>>= 3;
+		if (TwistFlipPrun[twistx * 2688 + (flipx << 3 | Sym8MultInv[fsymx][tsymx])] >= maxl
+				||UDSliceFlipPrun[flipx * 495 + UDSliceConj[slicex][fsymx]] >= maxl) {
+			continue;
+		}
+		move[length1-maxl] = m;
+		valid1 = Math.min(valid1, length1-maxl);
+		if (phase1(twistx, tsymx, flipx, fsymx, slicex, maxl-1, m)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function init2() {
+//	if (System.currentTimeMillis() > timeOut) {
+//		return true;
+//	}
+	valid2 = Math.min(valid2, valid1);
+	for (var i=valid1; i<length1; i++) {
+		var m = move[i];
+		corn[i+1] = CPermMove[corn[i]][SymMove[csym[i]][m]];
+		csym[i+1] = SymMult[corn[i+1] & 15][csym[i]];
+		corn[i+1] >>>= 4;
+		mid3[i+1] = Mid3Move[mid3[i]][m];
+	}
+	valid1 = length1;
+	var mid = Mid32MPerm[mid3[length1] % 24];
+	var prun = MCPermPrun[corn[length1] * 24 + MPermConj[mid][csym[length1]]];
+	if (prun >= maxlength2) {
+		return false;
+	}
+	for (var i=valid2; i<length1; i++) {
+		e1[i+1] = Mid3Move[e1[i]][move[i]];
+		e2[i+1] = Mid3Move[e2[i]][move[i]];
+	}
+	valid2 = length1;
+	var cornx = corn[length1];
+	var ex = merge[~~(e1[length1]/6)][~~(e2[length1]/6)] * 4032
+				 + e1[length1] * 12 + e2[length1] % 6 * 2 + (((CParity[cornx>>>3]>>>(cornx&7))&1) ^ get4Parity(mid));
+	var edge = MtoEPerm[ex];
+	var esym = edge & 15;
+	edge >>>= 4;
+		prun = Math.max(MEPermPrun[edge * 24 + MPermConj[mid][esym]], prun);
+	if (prun >= maxlength2) {
+		return false;
+	}
+		var lm = length1==0 ? 10 : std2ud[~~(move[length1-1]/3)*3+1];
+	for (var i=prun; i<maxlength2; i++) {
+		if (phase2(edge, esym, corn[length1], csym[length1], mid, i, length1, lm)) {
+			sol = length1 + i;
+			var sb = "";
+			var urf = urfidx;
+//			if (inverse) {
+				urf = (urf + 3) % 6;
+//			}
+			if (urf < 3) {
+				for (var s=0; s<length1; s++) {
+					sb += move2str[urfMove[urf][move[s]]] + ' ';
+				}
+				for (var s=length1; s<sol; s++) {
+					sb += move2str[urfMove[urf][move[s]]] + ' ';
+				}
+			} else {
+				for (var s=sol-1; s>=length1; s--) {
+					sb += move2str[urfMove[urf][move[s]]] + ' ';
+				}
+				for (var s=length1-1; s>=0; s--) {
+					sb += move2str[urfMove[urf][move[s]]] + ' ';
+				}
+			}
+			// sb += "(" + sol + "f)";
+			solution = sb;
+			return true;
+		}
+	}
+	return false;
+}
+
+function phase2(edge, esym, corn, csym, mid, maxl, depth, lm) {
+	if (edge==0 && corn==0 && mid==0) {
+		return true;
+	}
+	for (var m=0; m<10; m++) {
+		if (ckmv2[lm][m]) {
+			continue;
+		}
+		var midx = MPermMove[mid][m];
+		var edgex = EPermMove[edge][SymMoveUD[esym][m]];
+		var esymx = SymMult[edgex & 15][esym];
+		edgex >>>= 4;
+		if (MEPermPrun[edgex * 24 + MPermConj[midx][esymx]] >= maxl) {
+			continue;
+		}
+		var cornx = CPermMove[corn][SymMove[csym][ud2std[m]]];
+		var csymx = SymMult[cornx & 15][csym];
+		cornx >>>= 4;
+		if (MCPermPrun[cornx * 24 + MPermConj[midx][csymx]] >= maxl) {
+			continue;
+		}
+		move[depth] = ud2std[m];
+		if (phase2(edgex, esymx, cornx, csymx, midx, maxl-1, depth+1, m)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+var initialized = false;
+
+function initialize() {
+	if (initialized) {
+		return;
+	}
+	CubieInit();
+	CoordInit();
+	initialized = true;
+}
+
+function solve(c) {
+	initialize();
+	const cc = new CubieCube();
+	cc.cp = c.cp;
+	cc.co = c.co;
+	cc.ep = c.ep;
+	cc.eo = c.eo;
+	return Solve(cc);
+};
+
+module.exports.initialize = initialize;
+module.exports.solve = solve;
+module.exports.randomCube = randomCube;
+
+self.onmessage=({data:id})=>{
+  try {
+    module.exports.initialize();
+    const cube=module.exports.randomCube();
+    self.postMessage({id,scramble:module.exports.solve(cube)});
+  } catch(error) {
+    self.postMessage({id,error:String(error)});
+  }
+};
+</script>
+<script>
+const el=id=>document.getElementById(id);
+// Capture the initial markup before any local user data is loaded.
+const sourceHTML='<!doctype html>\n'+document.documentElement.outerHTML;
+el('siteMenuOpen').onclick=()=>el('siteMenu').showModal();
+if(location.protocol==='file:'){
+  el('siteMenuOpen').hidden=true;
+}
+el('legalOpen').onclick=()=>{
+  el('legalText').textContent=el('scrambleWorkerLicense').textContent;
+  el('legalDialog').showModal();
+};
+el('legalClose').onclick=()=>el('legalDialog').close();
+el('sourceSave').onclick=()=>{
+  function download(html){
+    const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    const a=document.createElement('a');
+    a.href=url;a.download='cube-timer.html';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  download(sourceHTML);
+};
+const key='cube-timer-v1';
+let sessions=[];
+try { sessions=JSON.parse(localStorage.getItem(key))||[]; } catch {}
+const save=(data=sessions)=>localStorage.setItem(key,JSON.stringify(data));
+sessions.forEach((s,i)=>{if(!s.name)s.name='セッション '+(sessions.length-i)});
+function newSession(){
+  const names=new Set(sessions.map(s=>s.name));
+  let n=sessions.length+1;
+  while(names.has('セッション '+n))n++;
+  return {name:'セッション '+n,started:null,runs:[]};
+}
+let active=sessions.find(s=>s.selected)||sessions[0]||newSession(), detail=null;
+const faces='ULFRBD';
+const colors=['#f1f4eb','#ff9b48','#51c98a','#f26461','#598aee','#f5dc59'];
+const normals=[[0,1,0],[-1,0,0],[0,0,1],[1,0,0],[0,0,-1],[0,-1,0]];
+const grids=[(x,y)=>[x,1,y],(x,y)=>[-1,-y,x],(x,y)=>[x,-y,1],(x,y)=>[1,-y,-x],(x,y)=>[-x,-y,-1],(x,y)=>[x,-1,-y]];
+let scrambleWorker,workerRequest=0;
+const pendingScrambles=new Map();
+function getScrambleWorker(){
+  if(scrambleWorker)return scrambleWorker;
+  const code=el('scrambleWorkerSource').textContent;
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  try{scrambleWorker=new Worker(url)}catch(error){URL.revokeObjectURL(url);throw error}
+  scrambleWorker.onmessage=({data})=>{
+    URL.revokeObjectURL(url);
+    const pending=pendingScrambles.get(data.id);
+    if(!pending)return;
+    pendingScrambles.delete(data.id);
+    if(data.error)pending.reject(new Error(data.error));
+    else pending.resolve(data.scramble);
+  };
+  scrambleWorker.onerror=event=>{
+    URL.revokeObjectURL(url);
+    for(const pending of pendingScrambles.values())pending.reject(new Error(event.message));
+    pendingScrambles.clear();
+    scrambleWorker.terminate();scrambleWorker=null;
+  };
+  return scrambleWorker;
+}
+async function generate(){
+  const worker=getScrambleWorker(),id=++workerRequest;
+  const scramble=await new Promise((resolve,reject)=>{
+    pendingScrambles.set(id,{resolve,reject});worker.postMessage(id);
+  });
+  const moves=scramble.trim()?scramble.trim().split(/\s+/):[];
+  if(!moves.every(move=>/^[ULFRBD](2|')?$/.test(move)))throw Error('Unexpected scramble notation');
+  if(nearSolvedStates.has(net(moves).join('')))return generate();
+  return moves;
+}
+const slots=grids.flatMap((g,c)=>Array.from({length:9},(_,i)=>({p:g(i%3-1,Math.floor(i/3)-1),n:normals[c],c})));
+function net(moves,unique=false){
+  const state=slots.map((s,i)=>({...s,c:unique?i:s.c}));
+  for(const m of moves){
+    if(['(',')','/'].includes(m))continue;
+    const symbol=m[0];
+    const reference={M:'L',E:'D',S:'F',x:'R',y:'U',z:'F'}[symbol]||symbol.toUpperCase();
+    const n=normals[faces.indexOf(reference)], k=n.findIndex(Boolean), sign=n[k], a=(k+1)%3,b=(k+2)%3;
+    const affected=layer=>'xyz'.includes(symbol)||('MES'.includes(symbol)?layer===0:
+      layer===sign||('ulfrbd'.includes(symbol)&&layer===0));
+    const rotate=v=>{const r=v.slice();r[a]=sign*v[b];r[b]=-sign*v[a];return r};
+    const count=m.includes('2')?2:m.endsWith('3')?(m.includes("'")?1:3):m.endsWith("'")?3:1;
+    for(let j=0;j<count;j++) for(const s of state) if(affected(s.p[k])){s.p=rotate(s.p);s.n=rotate(s.n)}
+  }
+  return slots.map(p=>state.find(s=>s.p.every((v,j)=>v===p.p[j])&&s.n.every((v,j)=>v===p.n[j])).c);
+}
+const nearSolvedStates=new Set([[],...[...faces].flatMap(face=>['','2',"'"].map(suffix=>[face+suffix]))].map(moves=>net(moves).join('')));
+let scrambles,cursor,replay=null,loading=false,failed=false,request=0;
+function resetScrambles(){
+  scrambles=[...active.runs.map(r=>r.moves),null];cursor=scrambles.length-1;replay=null;
+  void fillScramble(cursor);
+}
+async function fillScramble(index){
+  const id=++request;
+  loading=true;failed=false;
+  try {
+    const moves=await generate();
+    if(id===request)scrambles[index]=moves;
+  } catch(error){
+    if(id===request)failed=true;
+    console.error(error);
+  } finally {
+    if(id===request){loading=false;draw()}
+  }
+}
+const currentMoves=()=>replay??scrambles[cursor];
+const fmt=v=>v==null?'—':v===Infinity?'DNF':v.toFixed(2);
+const min=a=>a.length?Math.min(...a):null;
+function averages(times,n){
+  return times.map((_,i)=>{
+    if(i+1<n)return null;
+    const window=times.slice(i+1-n,i+1).sort((a,b)=>a-b);
+    return window.slice(1,-1).reduce((s,t)=>s+t,0)/(n-2);
+  });
+}
+function results(session){
+  const times=session.runs.map(r=>r.penalty==='DNF'?Infinity:r.time+(r.penalty==='+2'?2:0));
+  const a5=averages(times,5), a12=averages(times,12);
+  return {a5,a12,best:[times.length,min(times.filter(Number.isFinite)),min(a5.filter(Number.isFinite)),min(a12.filter(Number.isFinite))]};
+}
+const cells=(count,...values)=>[count,...values.map(fmt)].map(v=>'<span>'+v+'</span>').join('');
+const cubeModeIcon='<svg viewBox="0 0 24 24" aria-hidden="true" stroke="#17251f" stroke-width="1" stroke-linejoin="round"><path fill="#f5dc59" d="m12 2 9 5-9 5-9-5z"/><path fill="#51c98a" d="M3 7l9 5v10l-9-5z"/><path fill="#f26461" d="m12 12 9-5v10l-9 5z"/><path fill="none" d="m3 12 9 5 9-5M7.5 9.5v10m9-10v10m-9-15 9 5m0-5-9 5"/></svg>';
+function recordModeIcon(is3d){
+  const label=is3d?'3D ON':'3D OFF';
+  return '<span class="record-mode'+(is3d?'':' off')+'" role="img" aria-label="'+label+'" title="'+label+'">'+cubeModeIcon+'</span>';
+}
+function runCells(r,i,a5,a12){
+  const modeIcon=recordModeIcon(r.is3d);
+  const time=fmt(r.time==null?null:r.time+(r.penalty==='+2'?2:0));
+  const penalty=['+2','DNF'].includes(r.penalty)?r.penalty:'';
+  return '<span>'+(i+1)+modeIcon+'</span><span class="record-time"><span>'+time+'</span><span class="record-penalty">'+penalty+'</span></span><span>'+fmt(a5[i])+'</span><span>'+fmt(a12[i])+'</span>';
+}
+function replayAttempt(attempt){
+  replay=attempt.moves;
+  draw();
+}
+let shownSession,shownCount;
+function draw(){
+  el('sessionLabel').textContent=active.name;
+  const records=el('records');
+  const followLatest=active!==shownSession||active.runs.length!==shownCount||
+    records.scrollTop+records.clientHeight>=records.scrollHeight-2;
+  const scrollPosition=records.scrollTop;
+  shownSession=active;shownCount=active.runs.length;
+  const {a5,a12,best}=results(active);
+  el('best').innerHTML=cells(...best);
+  el('records').innerHTML=active.runs.map((r,i)=>'<button type="button" class="grid row record-replay" data-attempt="'+i+'" title="このスクランブルを再実行">'+runCells(r,i,a5,a12)+'</button>').join('');
+  const moves=currentMoves(), offset=scrambles.length-1-cursor;
+  el('zoom').disabled=!moves;
+  el('readyButton').disabled=!moves;
+  records.scrollTop=followLatest?records.scrollHeight:scrollPosition;
+  requestAnimationFrame(()=>{
+    if(followLatest)records.scrollTop=records.scrollHeight;
+    el('moves').classList.toggle('scrollable',el('moves').scrollHeight>el('moves').clientHeight+1);
+  });
+  el('position').textContent=replay?'履歴':offset?offset+'つ前':moves===editedMoves?'編集済み':'最新';
+  if(!moves){
+    el('moves').innerHTML=failed?'<span>生成に失敗しました。タップで再試行</span>':'生成中…';
+    el('net').replaceChildren();
+    return;
+  }
+  const stickers=net(moves);
+  el('moves').innerHTML=moves.map(m=>'<span>'+m+'</span>').join('');
+  el('net').innerHTML=[[1,2],[2,1],[2,2],[2,3],[2,4],[3,2]].map(([r,c],i)=>'<div class="face" style="grid-area:'+r+'/'+c+'">'+stickers.slice(i*9,i*9+9).map(v=>'<i style="background:'+colors[v]+'"></i>').join('')+'</div>').join('');
+}
+const records=el('records');
+let rowPress=null;
+records.onpointerdown=e=>{
+  const row=e.target.closest('[data-attempt]');
+  if(!row||!e.isPrimary||e.button!==0)return;
+  rowPress={event:e,row,top:records.scrollTop};
+};
+records.onpointermove=e=>{
+  if(rowPress&&Math.abs(e.clientY-rowPress.event.clientY)>10)rowPress=null;
+};
+records.onpointercancel=()=>rowPress=null;
+records.onpointerup=e=>{
+  const press=rowPress;rowPress=null;
+  if(!press||press.event.pointerId!==e.pointerId||e.timeStamp-press.event.timeStamp>=350)return;
+  if(Math.abs(records.scrollTop-press.top)>1||moved(e,press.event))return;
+  if(e.target.closest('[data-attempt]')===press.row)replayAttempt(active.runs[Number(press.row.dataset.attempt)]);
+};
+records.onclick=e=>{
+  const row=e.target.closest('[data-attempt]');
+  if(row&&e.detail===0&&!e.pointerType)replayAttempt(active.runs[Number(row.dataset.attempt)]);
+};
+function nextScramble(){
+  if(loading)return;
+  replay=null;
+  if(scrambles.at(-1))scrambles.push(null);
+  cursor=scrambles.length-1;
+  void fillScramble(cursor);
+  draw();
+}
+function openSessionMenu(){
+  if(document.querySelector('dialog[open]'))return;
+  const choices=el('sessionChoices');
+  choices.replaceChildren();
+  for(const s of sessions.includes(active)?sessions:[active,...sessions]){
+    const button=document.createElement('button');
+    button.className='session';
+    if(s===active)button.setAttribute('aria-current','true');
+    button.textContent=(s===active?'✓ ':'')+s.name+'　'+s.runs.length+'回';
+    button.onclick=()=>{
+      if(s===active)el('sessionMenu').close();
+      else selectSession(s,s.name);
+    };
+    choices.append(button);
+  }
+  el('sessionMenu').showModal();
+}
+function selectSession(target,name){
+  const next=sessions.includes(target)?sessions:[target,...sessions];
+  const updated=next.map(s=>({...s,selected:s===target,name:s===target?name:s.name}));
+  try{save(updated)}catch{alert('セッションを保存できませんでした。');return}
+  const switched=active!==target;
+  active=updated[next.indexOf(target)];
+  sessions=updated;
+  el('sessionEdit').close();el('sessionMenu').close();
+  if(switched)resetScrambles();
+  draw();document.activeElement.blur();
+}
+let sessionTarget;
+function editSession(s){
+  sessionTarget=s;
+  const field=el('sessionInput');
+  field.value=s.name;field.setCustomValidity('');
+  el('sessionEdit').showModal();field.select();
+}
+el('pickSession').onclick=openSessionMenu;
+el('renameSession').onclick=()=>editSession(active);
+el('sessionCancel').onclick=()=>el('sessionEdit').close();
+el('sessionInput').oninput=e=>e.target.setCustomValidity('');
+el('sessionForm').onsubmit=e=>{
+  e.preventDefault();
+  const field=el('sessionInput'),name=field.value.trim();
+  if(!name||sessions.some(s=>s!==sessionTarget&&s.name===name)){
+    field.setCustomValidity(name?'同じ名前のセッションがあります。':'名前を入力してください。');
+    field.reportValidity();return;
+  }
+  selectSession(sessionTarget,name);
+};
+const movesArea=el('moves');
+movesArea.setAttribute('aria-label','スクランブルを編集');
+let symbolPress=null,changeTimer;
+function cancelSymbol(){
+  clearTimeout(changeTimer);
+  symbolPress=null;
+}
+movesArea.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  if(failed&&!currentMoves()){nextScramble();return}
+  if(!currentMoves())return;
+  symbolPress=e;
+  movesArea.setPointerCapture(e.pointerId);
+  changeTimer=setTimeout(()=>{cancelSymbol();nextScramble()},700);
+};
+movesArea.onpointermove=e=>{
+  if(symbolPress&&Math.hypot(e.clientX-symbolPress.clientX,e.clientY-symbolPress.clientY)>10)clearTimeout(changeTimer);
+};
+movesArea.onpointercancel=movesArea.onlostpointercapture=cancelSymbol;
+movesArea.onpointerup=e=>{
+  if(symbolPress?.pointerId!==e.pointerId)return;
+  const dx=e.clientX-symbolPress.clientX,dy=e.clientY-symbolPress.clientY;
+  cancelSymbol();
+  if(Math.hypot(dx,dy)<=10){openEditor();return}
+  if(Math.abs(dy)<=25||Math.abs(dx)>Math.abs(dy)||movesArea.classList.contains('scrollable'))return;
+  replay=null;
+  if(dy<0)cursor=Math.max(0,cursor-1);
+  else if(cursor===scrambles.length-1){nextScramble();return}
+  else cursor++;
+  draw();
+};
+movesArea.onkeydown=e=>{if(e.code==='Enter')openEditor()};
+function expandNet(source){
+  el('largeNet').innerHTML=source.innerHTML;
+  el('expanded').showModal();
+}
+el('zoom').onclick=()=>expandNet(el('net'));
+el('practiceZoom').onclick=()=>expandNet(el('practiceNet'));
+let press,delay,start,stop,frame,spaceDown=null;
+function reset(){
+  clearTimeout(delay);cancelAnimationFrame(frame);
+  press=null;stop=null;start=null;spaceDown=null;el('timer').hidden=true;
+  close3dRun();
+}
+function ready(showSolved=false){
+  el('timerName').textContent=isPractice()&&current()?practiceName(current()):'';
+  el('clock').value='0.00';el('timer').hidden=false;
+  if(showSolved){
+    render3d([]);
+    el('play3d').hidden=false;
+    el('timer').classList.add('is-3d','is-3d-ready');
+    el('timer').classList.toggle('is-practice-3d',isPractice());
+  }
+}
+function begin(at){
+  if(use3d||isUntimed3d()){open3dRun(at);return}
+  startClock(at);
+}
+function startClock(at){
+  start=at;
+  const tick=now=>{el('clock').value=fmt(Math.max(0,now-start)/1000);frame=requestAnimationFrame(tick)};
+  frame=requestAnimationFrame(tick);
+}
+function record(at,forcedDnf=false){
+  if(start==null&&!forcedDnf)return;
+  if(isPractice()){
+    const item=current(),elapsed=at-start;
+    const attempt=run3d?{is3d:true,penalty:run3d.penalty}:null;
+    reset();
+    if(!item)return;
+    if(attempt)(item.attemptDetails??={})[item.times.length]=attempt;
+    item.times.push(Math.floor(Math.max(0,elapsed)/10)/100);
+    crossQuestion=null;
+    toggledItemId=null;
+    savePractice();
+    drawPractice();
+    return;
+  }
+  if(!active.started)active.started=new Date().toISOString();
+  if(!sessions.includes(active))sessions.unshift(active);
+  active.runs.push({time:forcedDnf?null:Math.floor(Math.max(0,at-start)/10)/100,moves:currentMoves(),is3d:!!run3d,penalty:forcedDnf?'DNF':run3d?.penalty||''});
+  if(replay)replay=null;
+  else if(cursor===scrambles.length-1)nextScramble();
+  try{save()}catch(error){console.error(error);alert('ブラウザに記録を保存できませんでした。履歴からCSVを出力できます。')}
+  draw();reset();
+}
+const moved=(e,p)=>Math.hypot(e.clientX-p.clientX,e.clientY-p.clientY)>20;
+const readyButton=document.createElement('button');
+readyButton.id='readyButton';readyButton.textContent='Ready';
+function canStart(){return isPractice()?!!current():!!currentMoves()}
+for(const button of [readyButton,el('practiceReady')]){
+button.onpointerdown=e=>{
+  if(isUntimed3d())return;
+  if(!e.isPrimary||e.button!==0||spaceDown!=null||!canStart())return;
+  e.preventDefault();
+  press=e;button.setPointerCapture(e.pointerId);
+  if(use3d)ready(true);
+  else delay=setTimeout(ready,350);
+};
+button.onpointermove=e=>{if(press&&moved(e,press))reset()};
+button.onpointercancel=()=>{if(press)reset()};
+button.onpointerup=e=>{
+  if(press?.pointerId!==e.pointerId)return;
+  if(moved(e,press)||e.timeStamp-press.timeStamp<350){reset();return}
+  clearTimeout(delay);press=null;ready();begin(e.timeStamp);
+};
+button.onclick=()=>{
+  if(!isUntimed3d()||!canStart()||run3d)return;
+  ready();begin(performance.now());
+};
+}
+el('timer').onpointerdown=e=>{
+  if((start==null&&!run3d)||!e.isPrimary||e.button!==0||(run3d&&!e.target.closest('#play3dScene')))return;
+  stop=e;e.currentTarget.setPointerCapture(e.pointerId);
+};
+el('timer').onpointermove=e=>{if(!run3d&&stop?.pointerId===e.pointerId&&moved(e,stop))reset()};
+el('timer').onpointerup=e=>{
+  if(stop?.pointerId!==e.pointerId)return;
+  if(run3d&&moved(e,stop)){
+    const dx=e.clientX-stop.clientX,dy=e.clientY-stop.clientY;
+    stop=null;
+    if(dy>20&&dy>Math.abs(dx))reset();
+  }else if(moved(e,stop))reset();
+  else{
+    const at=stop.timeStamp;
+    stop=null;
+    if(run3d?.free)reset();
+    else if(run3d&&start==null)endInspection(e.timeStamp);
+    else record(at);
+  }
+};
+el('timer').onpointercancel=e=>{if(stop?.pointerId===e.pointerId)reset()};
+el('home').addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.target.closest('input,textarea,select'))return;
+  if(e.code==='Escape'){reset();return}
+  if(run3d&&start==null){
+    if(!run3d.free&&e.code==='Space'){
+      e.preventDefault();
+      if(!e.repeat)endInspection(e.timeStamp);
+    }
+    return;
+  }
+  if(isUntimed3d())return;
+  if(e.code!=='Space'||(start==null&&e.target.closest('.topbar button')))return;
+  e.preventDefault();
+  if(e.repeat||press||!canStart())return;
+  if(start!=null){record(e.timeStamp);return}
+  spaceDown=e.timeStamp;
+  if(use3d)ready(true);
+  else delay=setTimeout(ready,350);
+});
+document.addEventListener('keyup',e=>{
+  if(e.code!=='Space'||spaceDown==null)return;
+  e.preventDefault();clearTimeout(delay);
+  const held=e.timeStamp-spaceDown;spaceDown=null;
+  if(held<350){reset();return}
+  ready();begin(e.timeStamp);
+});
+window.addEventListener('blur',reset);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+const date=s=>s.started?new Date(s.started).toLocaleString('ja-JP'):'未計測';
+function showHistory(){
+  el('title').textContent=detail?'セッション履歴':'履歴';
+  const label=detail?'選択したセッションの履歴を削除':'全履歴削除';
+  el('trash').title=label;el('trash').setAttribute('aria-label',label);
+  const list=el('list');list.replaceChildren();
+  if(detail){
+    const {a5,a12,best}=results(detail);
+    list.innerHTML='<p>'+esc(detail.name)+'<br>'+date(detail)+'</p><div class="grid labels"><span>試行回数</span><span>タイム</span><span>ao5</span><span>ao12</span></div><div class="grid totals">'+cells(...best)+'</div>'+detail.runs.map((r,i)=>'<button class="attempt" title="このスクランブルを再実行"><span class="grid">'+runCells(r,i,a5,a12)+'</span><small>'+r.moves.join(' ')+'</small></button>').join('');
+    list.querySelectorAll('.attempt').forEach((button,i)=>{
+      button.onclick=()=>{el('archive').close();replayAttempt(detail.runs[i]);document.activeElement.blur()};
+    });
+    return;
+  }
+  if(!sessions.length)list.textContent='履歴はありません';
+  for(const s of sessions){
+    const button=document.createElement('button');button.className='session';
+    button.innerHTML=esc(s.name)+'<br>'+date(s)+'<div class="grid labels"><span>回数</span><span>ベスト</span><span>ao5</span><span>ao12</span></div><div class="grid">'+cells(...results(s).best)+'</div>';
+    button.onclick=()=>{detail=s;showHistory()};
+    list.append(button);
+  }
+}
+el('history').onclick=()=>{detail=null;showHistory();el('archive').showModal()};
+el('back').onclick=()=>{if(detail){detail=null;showHistory()}else el('archive').close()};
+el('add').onclick=()=>editSession(newSession());
+const deleteDialog=el('deleteDialog');
+el('trash').onclick=()=>{
+  if(!sessions.length)return;
+  el('deleteMessage').textContent=detail?'このセッションの履歴を削除しますか？':'すべての履歴を削除しますか？';
+  deleteDialog.returnValue='cancel';
+  deleteDialog.showModal();
+};
+deleteDialog.onclose=()=>{
+  if(deleteDialog.returnValue!=='delete')return;
+  const remaining=detail?sessions.filter(s=>s!==detail):[];
+  try{save(remaining)}catch(error){console.error(error);alert('履歴の削除を保存できませんでした。');return}
+  sessions=remaining;
+  if(!sessions.includes(active)){active=sessions[0]||newSession();resetScrambles();draw()}
+  detail=null;showHistory();
+};
+el('csv').onclick=()=>{
+  const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const lines=(detail?[detail]:sessions).flatMap(s=>{
+    const {a5,a12}=results(s);
+    const name=/^\s*[=+@-]/.test(s.name)?"'"+s.name:s.name;
+    return s.runs.map((r,i)=>[s.started,i+1,r.time==null?'':fmt(r.time+(r.penalty==='+2'?2:0)),a5[i]==null?'':fmt(a5[i]),a12[i]==null?'':fmt(a12[i]),r.moves.join(' '),r.is3d?'3D':'通常',r.penalty,r.time==null?'':fmt(r.time),name].map(quote).join(','));
+  });
+  const file=new Blob(['\ufeff開始日時,試行,タイム,ao5,ao12,スクランブル,計測モード,ペナルティ,実測タイム,セッション名\r\n'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(file), link=document.createElement('a');
+  const sessionName=detail?date(detail).replace(/[^0-9]/g,'-').replace(/-+/g,'-'):'all-sessions';
+  link.href=url;link.download='cube-times-'+sessionName+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+let editedMoves=null;
+const diagram=document.createElement('div');
+diagram.className='diagram';
+el('zoom').before(diagram);
+diagram.append(el('zoom'));
+const editor=el('editor'), draft=el('draft');
+const faceKeys=[];
+let armed=null,taps=0,sequence=null;
+const normalDirection={R:'up',L:'down',U:'left',D:'right',F:'right',B:'left'};
+const opposite={up:'down',down:'up',left:'right',right:'left'};
+const groups={
+  xyz:{up:'x',down:"x'",left:'y',right:"y'",tap:'z'},
+  MES:{up:"M'",down:'M',left:"E'",right:'E',tap:'S'}
+};
+const tappedGroups={MES:{up:"M'2",down:'M2',left:"E'2",right:'E2'}};
+const heldGroups={
+  xyz:{up:'z',down:"z'",left:"z'",right:'z'},
+  MES:{up:"S'",down:'S',left:"S'",right:'S'}
+};
+function peek(){
+  drawNet(el('largeNet'),tokens(draft.value),!!keyboardTarget);
+  el('expanded').showModal();
+}
+function resetInput(){
+  armed=null;taps=0;sequence=null;
+  el('editError').textContent='';
+  updateKeys();
+}
+function updateKeys(){
+  for(const [symbol,button] of faceKeys){
+    button.setAttribute('aria-pressed',armed===symbol);
+    button.lastElementChild.textContent=armed===symbol?symbol+(taps+1):symbol;
+  }
+}
+function setDraft(value,caret=value.length){
+  draft.value=value;
+  draft.focus({preventScroll:true});
+  draft.setSelectionRange(caret,caret);
+  if(caret===value.length)draft.scrollTop=draft.scrollHeight;
+}
+let keyboardTarget=null;
+function openKeyboard(field){
+  keyboardTarget=field;
+  el('editorTitle').textContent=field.dataset.label;
+  resetInput();editor.showModal();setDraft(field.dataset.value);
+}
+function openEditor(){
+  keyboardTarget=null;
+  el('editorTitle').textContent='スクランブル編集';
+  reset();resetInput();editor.showModal();
+  setDraft((currentMoves()||[]).join(' '));
+};
+el('cancelMoves').onclick=()=>editor.close();
+draft.oninput=resetInput;
+draft.onpointerdown=resetInput;
+draft.onkeydown=resetInput;
+function insertMove(move){
+  if(run3d){
+    run3d.pending.push(move);
+    resetInput();
+    void play3d(run3d);
+    return;
+  }
+  const start=draft.selectionStart,end=draft.selectionEnd;
+  let left=draft.value.slice(0,start),right=draft.value.slice(end);
+  if(left&&!/[\s(]$/.test(left)&&move!==')')left+=' ';
+  if(right&&!/^[\s)]/.test(right)&&move!=='(')right=' '+right;
+  resetInput();
+  setDraft(left+move+right,left.length+move.length);
+}
+const eraseButton=el('eraseMove');
+let eraseTimer,clearedByHold=false;
+eraseButton.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  clearedByHold=false;
+  eraseButton.setPointerCapture(e.pointerId);
+  eraseTimer=setTimeout(()=>{
+    clearedByHold=true;
+    resetInput();
+    setDraft('');
+  },700);
+};
+function cancelEraseHold(){clearTimeout(eraseTimer)}
+eraseButton.onpointerup=eraseButton.onpointercancel=eraseButton.onlostpointercapture=cancelEraseHold;
+eraseButton.oncontextmenu=e=>e.preventDefault();
+editor.addEventListener('close',cancelEraseHold);
+eraseButton.onclick=e=>{
+  if(clearedByHold&&e.detail>0)return;
+  if(armed){resetInput();return}
+  const left=draft.value.slice(0,draft.selectionStart);
+  const right=draft.value.slice(draft.selectionEnd);
+  const prefix=draft.selectionStart===draft.selectionEnd?
+    left.trimEnd().replace(/(?:[ULFRBDulfrbdMESxyz](?:2'?|'[23]?|3)?|.)$/u,'').trimEnd():left;
+  resetInput();setDraft(prefix+right,prefix.length);
+};
+function inputKey(key,dir,held=false,pressedAt=performance.now(),mouse=false){
+  if(run3d&&!run3d.free&&start==null&&key!=='xyz'&&key!=='peek'){
+    return;
+  }
+  if(key==='peek'){if(run3d)peek3d(dir);else peek();return}
+  if(key==='marks'){
+    const mark={left:'(',tap:'/',right:')'}[dir];
+    if(mark)insertMove(mark);
+    return;
+  }
+  if(groups[key]){
+    const now=performance.now();
+    const windowMs=mouse&&(dir!=='tap'||held)?1200:350;
+    const prior=sequence?.key===key&&pressedAt-sequence.time<=windowMs;
+    const move=groups[key][dir];
+    if(dir==='tap'&&held)insertMove(move+'2');
+    else if(dir==='tap'){
+      armed=null;taps=0;updateKeys();
+      sequence={key,time:now};
+    }else{
+      const selected=held?heldGroups[key][dir]:prior?tappedGroups[key]?.[dir]:move;
+      sequence=null;
+      if(selected)insertMove(selected);
+    }
+    return;
+  }
+  sequence=null;
+  if(dir==='tap'){
+    taps=armed===key?(taps+1)%3:1;
+    armed=taps?key:null;
+    updateKeys();return;
+  }
+  const normal=faceNormal(key,dir);
+  if(dir!==normal&&dir!==opposite[normal])return;
+  const prime=dir===normal?'':"'";
+  const count=held||armed!==key?0:taps;
+  insertMove((held?key.toLowerCase():key)+(count===1?'2':count===2?prime+'3':prime));
+}
+function faceNormal(key,dir){
+  return (key==='F'||key==='B')&&(dir==='up'||dir==='down')?'down':normalDirection[key];
+}
+function bindFlick(button,key){
+  let origin=null,holdTimer,held=false,pressedAt,holdDir=null;
+  function direction(e){
+    const dx=e.clientX-origin.clientX,dy=e.clientY-origin.clientY;
+    return Math.max(Math.abs(dx),Math.abs(dy))<12?'tap':
+      Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  }
+  function finishPress(){
+    clearTimeout(holdTimer);
+    button.classList.remove('held');
+    origin=null;held=false;holdDir=null;
+    if(normalDirection[key])updateKeys();
+  }
+  button.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    e.preventDefault();
+    finishPress();
+    origin=e;pressedAt=performance.now();
+    button.setPointerCapture(e.pointerId);
+    if(key!=='marks'&&!normalDirection[key])holdTimer=setTimeout(()=>{
+      held=true;
+      button.classList.add('held');
+    },350);
+  };
+  button.onpointermove=e=>{
+    if(origin?.pointerId!==e.pointerId)return;
+    const dir=direction(e);
+    if(normalDirection[key]){
+      if(dir===holdDir)return;
+      holdDir=dir;
+      clearTimeout(holdTimer);
+      held=false;
+      button.classList.remove('held');
+      updateKeys();
+      const normal=faceNormal(key,dir);
+      if(dir===normal||dir===opposite[normal])holdTimer=setTimeout(()=>{
+        held=true;
+        button.classList.add('held');
+        button.lastElementChild.textContent=key.toLowerCase();
+      },350);
+    }else if(dir!=='tap'){
+      clearTimeout(holdTimer);
+    }
+  };
+  button.onpointerup=e=>{
+    if(origin?.pointerId!==e.pointerId)return;
+    const dir=direction(e);
+    const wasHeld=held&&(!normalDirection[key]||holdDir===dir);
+    finishPress();
+    inputKey(key,dir,wasHeld,pressedAt,e.pointerType==='mouse');
+  };
+  button.onpointercancel=button.onlostpointercapture=finishPress;
+  button.oncontextmenu=e=>e.preventDefault();
+  button.onclick=e=>{if(e.detail===0&&!e.pointerType)inputKey(key,'tap')};
+  button.onkeydown=e=>{
+    if(e.key.startsWith('Arrow')){e.preventDefault();inputKey(key,e.key.slice(5).toLowerCase())}
+  };
+}
+function keyIcon(key){
+  if(key==='xyz')return '<svg viewBox="0 0 40 40" fill="none" stroke-width="2.5" aria-hidden="true"><path stroke="#ffba86" d="M20 20 36 27m-3-6 3 6-6 1"/><path stroke="#a6e7b7" d="M20 20V3m-4 5 4-5 4 5"/><path stroke="#96cbfa" d="M20 20 5 32m1-7-1 7 7-1"/></svg>';
+  const face=faces.indexOf(key);
+  const axis=face<0?-1:normals[face].findIndex(Boolean);
+  const view=[1,1,1];
+  if(['L','D','B'].includes(key))view[axis]=-1;
+  const project=([x,y,z])=>[20+5.5*x-3.4*z*view[0]*view[2],21-5.5*y+1.6*x*view[0]*view[1]+2.7*z*view[1]*view[2]].join(',');
+  let art='';
+  for(const plane of [2,0,1]){
+    const [a,b]=[0,1,2].filter(k=>k!==plane);
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+      const p=[0,0,0];p[plane]=1.5*view[plane];p[a]=i-1.5;p[b]=j-1.5;
+      const points=[[0,0],[1,0],[1,1],[0,1]].map(([dx,dy])=>{
+        const v=p.slice();v[a]+=dx;v[b]+=dy;return project(v);
+      });
+      let fill=plane===axis?colors[face]:['#32483e','#607268','#455951'][plane];
+      const slice=(plane+1)%3;
+      if(key==='MES'&&p[slice]===-.5)fill=['#ffba86','#a6e7b7','#96cbfa'][slice];
+      art+='<polygon points="'+points.join(' ')+'" fill="'+fill+'" stroke="#17251f" stroke-width=".65"/>';
+    }
+  }
+  if(face>=0){
+    const dir=normalDirection[key],angle={right:0,down:90,left:180,up:-90}[dir];
+    const anchor=dir==='down'?'36 22':dir==='up'?'4 22':axis===1?'20 36':'20 6';
+    art+='<path transform="translate('+anchor+') rotate('+angle+')" fill="none" stroke="white" stroke-width="2" d="M-5 0H5M1-4L5 0 1 4"/>';
+  }
+  return '<svg viewBox="0 0 40 42" aria-hidden="true">'+art+'</svg>';
+}
+function buildFlickBoard(board){
+for(const key of ['peek','U','B','L','F','R','xyz','D','MES']){
+  const button=document.createElement('button');
+  if(key==='peek'){
+    button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    button.setAttribute('aria-label','覗く');
+    button.title='視点を一時的に変える';
+  }else button.innerHTML=keyIcon(key)+'<span>'+key+'</span>';
+  if(groups[key])button.className='axis';
+  else if(key!=='peek')faceKeys.push([key,button]);
+  bindFlick(button,key);board.append(button);
+}
+}
+buildFlickBoard(el('board'));
+buildFlickBoard(el('play3dBoard'));
+bindFlick(el('marks'),'marks');
+el('applyMoves').onclick=()=>{
+  const source=draft.value.replace(/[’′]/g,"'").replace(/\s+/g,'');
+  if(keyboardTarget&&!source){setField(keyboardTarget,'');editor.close();updateCheck();return}
+  const moves=displayTokens(source);
+  let depth=0;
+  for(const move of moves){
+    if(move==='(')depth++;
+    if(move===')'&&--depth<0)break;
+  }
+  if(depth!==0||moves.join('')!==source||!moves.some(m=>/[a-zA-Z]/.test(m))){
+    el('editError').textContent='回転記号と括弧の対応を確認してください。';return;
+  }
+  if(keyboardTarget){
+    setField(keyboardTarget,format(moves));editor.close();updateCheck();return;
+  }
+  if(moves.join(' ')!==currentMoves()?.join(' ')){
+    request++;loading=false;failed=false;replay=null;
+    if(!scrambles.at(-1))scrambles.pop();
+    editedMoves=moves;scrambles.push(editedMoves);cursor=scrambles.length-1;
+    draw();
+  }
+  editor.close();
+};
+const controls=document.createElement('div');
+controls.className='controls';
+document.querySelector('.bottom').prepend(controls);
+controls.append(document.querySelector('.status'),el('history'));
+controls.after(readyButton);
+function drawNet(target,moves,practice=true){
+  const stickers=net(moves);
+  // 練習開始時の向きは白が下、緑が手前。持ち替えを含む場合も中心色を基準にする。
+  const practiceColors=[5,3,2,1,4,0];
+  const palette=[];
+  practiceColors.forEach((color,face)=>{palette[stickers[face*9+4]]=color});
+  const st=practice?stickers.map(color=>palette[color]):stickers;
+  target.innerHTML=[[1,2],[2,1],[2,2],[2,3],[2,4],[3,2]].map(([r,c],i)=>'<div class="face" style="grid-area:'+r+'/'+c+'">'+st.slice(i*9,i*9+9).map(v=>'<i style="background:'+colors[v]+'"></i>').join('')+'</div>').join('');
+}
+/* ---------- 手順の文字列処理 ---------- */
+const displayTokens=text=>(text||'').replace(/[’′]/g,"'").match(/[ULFRBDulfrbdMESxyz](?:2'?|'[23]?|3)?|[()/]/g)||[];
+const normalizeMove=m=>m.replace(/2'|'2/,'2').replace(/'3|3/g,s=>s==='3'?"'":'');
+const tokens=text=>displayTokens(text).map(normalizeMove);
+const format=list=>list.join(' ').replace(/\( /g,'(').replace(/ \)/g,')');
+const invert=list=>list.filter(m=>!'()/'.includes(m)).reverse().map(m=>m.endsWith("'")?m.slice(0,-1):m.endsWith('2')?m:m+"'");
+const solves=(scramble,alg)=>{const s=net([...tokens(scramble),...tokens(alg)]);return [0,1,2,3,4,5].every(f=>s.slice(f*9,f*9+9).every(v=>v===s[f*9]))};
+const spans=text=>format(displayTokens(text)).split(' ').filter(Boolean).map(m=>'<span>'+m+'</span>').join('');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 末尾で持ち替えると解く手順の向きも変わるため、最初に向きを補正する。
+function orientScramble(category,text){
+  const oriented=whiteDown(category,text);
+  if(category!=='PLL'||!/[xyz]/.test(oriented))return oriented;
+  const moves=tokens(oriented),result=[];
+  // 持ち替えを末尾へ送り、途中の各面を元の向きで読み替える。
+  const rotations=[];
+  let frame=net([]);
+  for(const move of moves){
+    const key=move[0];
+    if('xyz'.includes(key)){
+      rotations.push(move);
+      frame=net(rotations);
+    }else if('()/'.includes(key))result.push(move);
+    else result.push(remapMove(move,frame));
+  }
+  // 残った持ち替えを同軸の回転に吸収する。例: x L → r、x L2 → r L。
+  const axisMoves={x:'rlRLM',y:'udUDE',z:'fbFBS'};
+  const variants=keys=>[...keys].flatMap(k=>[k,k+"'",k+'2']);
+  const signature=list=>net(list).join('');
+  const remaining=frame.join('');
+  if(remaining!==signature([])){
+    const rotation=variants('xyz').find(m=>signature([m])===remaining);
+    if(!rotation)return oriented;
+    const options=variants(axisMoves[rotation[0]]);
+    const backward=net(invert([rotation]));
+    let best=null;
+    for(let i=result.length-1;i>=0;i--){
+      if(!options.includes(result[i]))continue;
+      const target=signature([result[i],rotation]);
+      const single=options.find(m=>signature([m])===target);
+      if(single){best={i,replacement:[single]};break}
+      if(!best){
+        const replacement=options.flatMap(a=>options.map(b=>[a,b])).find(pair=>signature(pair)===target);
+        if(replacement)best={i,replacement};
+      }
+    }
+    if(!best)return oriented;
+    for(let i=best.i+1;i<result.length;i++)
+      if(!'()/'.includes(result[i]))result[i]=remapMove(result[i],backward);
+    result.splice(best.i,1,...best.replacement);
+  }
+  return signature(result)===signature(moves)?format(result):oriented;
+}
+function remapMove(move,frame){
+  const key=move[0],reference={M:'L',E:'D',S:'F'}[key]||key.toUpperCase();
+  const face=faces[frame[faces.indexOf(reference)*9+4]];
+  if('MES'.includes(key)){
+    const slice={L:'M',R:'M',D:'E',U:'E',F:'S',B:'S'}[face]+move.slice(1);
+    return 'RUB'.includes(face)?invert([slice])[0]:slice;
+  }
+  return (key===key.toLowerCase()?face.toLowerCase():face)+move.slice(1);
+}
+function whiteDown(category,text){
+  if(category!=='PLL'||!/[xyzulfrbdMES]/.test(text))return text;
+  const moves=tokens(text),state=net(moves);
+  const down=faces.indexOf('D')*9+4,front=faces.indexOf('F')*9+4;
+  if(state[down]===faces.indexOf('D'))return text;
+  // 下面と正面に移るセンターを、開始時に白と緑に合わせる。
+  for(const tilt of ['x',"x'",'x2','z',"z'"]){
+    for(const turn of ['','y',"y'",'y2']){
+      const prefix=[turn,tilt].filter(Boolean);
+      const start=net(prefix);
+      if(start[state[down]*9+4]===faces.indexOf('D')&&start[state[front]*9+4]===faces.indexOf('F'))
+        return prefix.join(' ')+' '+text;
+    }
+  }
+  return text;
+}
+/* ---------- 登録候補（一般的な手順） ---------- */
+const SEED_DATA = `1|Trigger|右セクシー|初級|R U R' U'|なし
+2|Trigger|左セクシー|初級|L' U' L U|なし
+3|Trigger|スレッジハンマー|初級|R' F R F'|なし
+4|Trigger|逆セクシー|中級|U R U' R'|なし
+5|Trigger|ヘッジスラマー|中級|F R' F' R|なし
+6|Trigger|ダブルセクシー|中級|R U R' U' R U R' U'|なし
+7|Trigger|ファットセクシー（r）|上級|r U R' U'|なし
+8|Trigger|ファットセクシー（r'）|上級|R U r' U'|なし
+9|Trigger|コミューテーター系|上級|R U' R' U|なし
+295|Trigger|左スレッジ|中級|L F' L' F|なし
+296|Trigger|スーン|中級|R U R' U R U2 R'|なし
+297|Trigger|アンチスーン|中級|R U2 R' U' R U' R'|なし
+298|Trigger|ニクラス|中級|R U' L' U R' U' L U|なし
+299|Trigger|ワイドセクシー|上級|r U r' U'|なし
+300|Trigger|ワイドスレッジ|上級|r' F r F'|なし
+301|Trigger|ワイドスーン|上級|r U R' U R U2 r'|なし`;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const KEY='cube-practice-v1';
+const builtinCats=['Trigger','PLL','OLL','F2L','Cross','その他'];
+const builtinColor={Trigger:'#ffba86',PLL:'#96cbfa',OLL:'#f5dc59',F2L:'#a6e7b7',Cross:'#e3ebe0','その他':'#b4c8ba'};
+const customPalette=['#f6a5c0','#c3a6ff','#8fe3e0','#ffd08a','#b9e08f','#ff9d9d'];
+let customCats=load(KEY+'-cats',[]);
+const allCats=()=>[...builtinCats,...customCats];
+const catColor=c=>Object.hasOwn(builtinColor,c)?builtinColor[c]:customPalette[Math.max(0,customCats.indexOf(c))%customPalette.length];
+const tag=c=>'<span class="tag" style="--c:'+catColor(c)+'">'+esc(c)+'</span>';
+const SEED=SEED_DATA.split('\n').map(row=>{
+  const [id,category,name,level,alg]=row.split('|');
+  return {id:'seed-'+id,seedNo:Number(id),name,category,level,alg,
+    scramble:format(invert(tokens(alg))),hidden:category!=='Trigger'||level!=='初級',times:[]};
+});
+// 編集前の登録手順を基準に、既存の括弧の外だけを長い一致からまとめる。
+const triggerNames=new Set(['セクシームーブ','左セクシー','逆セクシー','スレッジハンマー',
+  'ヘッジスラマー','左スレッジ','スーン','アンチスーン','ニクラス','ワイドセクシー','ワイドスレッジ','ワイドスーン']);
+const triggerPatterns=SEED.filter(i=>i.category==='Trigger'&&triggerNames.has(i.name))
+  .map(i=>tokens(i.alg)).sort((a,b)=>b.length-a.length);
+function groupedAlg(category,alg){
+  if(category==='Trigger')return alg;
+  const raw=displayTokens(alg),moves=raw.map(normalizeMove),out=[];
+  if(raw.join('')!==alg.replace(/[’′]/g,"'").replace(/\s+/g,''))return alg;
+  let depth=0;
+  for(let i=0;i<raw.length;){
+    const pattern=depth===0&&triggerPatterns.find(p=>p.every((m,j)=>moves[i+j]===m));
+    if(pattern){
+      out.push('(',...raw.slice(i,i+pattern.length),')');
+      i+=pattern.length;
+    }else{
+      if(raw[i]==='(')depth++;
+      if(raw[i]===')')depth--;
+      out.push(raw[i++]);
+    }
+  }
+  return out.length===raw.length?alg:format(out);
+}
+const storedPractice=load(KEY,null);
+// 保存済みの手順・編集内容・記録は初期データの変更で上書きしない。
+let items=Array.isArray(storedPractice)?storedPractice:SEED.map(it=>({...it}));
+let selectedId=load(KEY+'-selected',null);
+const f2lSlots=['FR','FL','BR','BL'];
+function f2lSlot(it){
+  const index=f2lSlots.indexOf(it.name.slice(0,2));
+  return index<0?f2lSlots.length:index;
+}
+function updateF2LName(it){
+  if(it.category!=='F2L')return;
+  const match=it.name.match(/^([FB][RL])-(\d+|[SRFLB][GB]\/(?:S-|[RL][FB])W[UDRL])(?=\s|$)/);
+  if(!match)return;
+  const [,slot,old]=match;
+  const state=net(tokens(it.scramble));
+  // 展開図と同じく、持ち替え後のセンターを基準に色を読む。
+  const centers=Array.from(faces,(_,i)=>state[9*i+4]);
+  const pieces=new Map();
+  slots.forEach(({p,c},i)=>{
+    const key=p.join(',');
+    if(!pieces.has(key))pieces.set(key,{});
+    pieces.get(key)[faces[centers.indexOf(state[i])]]=faces[c];
+  });
+  const [front,side]=slot;
+  const pair=[...pieces.values()].filter(p=>p[front]&&p[side]);
+  const edge=pair.find(p=>Object.keys(p).length===2),corner=pair.find(p=>p.D);
+  if(!edge||!corner)return;
+  const edgeFaces=Object.values(edge),cornerFaces=Object.values(corner);
+  const inSlot=fs=>fs.includes(front)&&fs.includes(side);
+  if((!edgeFaces.includes('U')&&!inSlot(edgeFaces))||
+     (!cornerFaces.includes('U')&&!inSlot(cornerFaces)))return;
+  const ep=edgeFaces.find(f=>f!=='U');
+  const edgePos=edgeFaces.includes('U')?ep:'S';
+  const eo=edge[front]===(edgePos==='S'?front:'U')?'G':'B';
+  const pos=cornerFaces.find(f=>'RL'.includes(f))+cornerFaces.find(f=>'FB'.includes(f));
+  const cornerPos=cornerFaces.includes('U')?pos:'S-';
+  // 各コーナーを正面から見たときの右側の面。
+  const right={RF:'R',LF:'F',LB:'L',RB:'B'}[pos];
+  const white='UD'.includes(corner.D)?corner.D:corner.D===right?'R':'L';
+  if(/^\d+$/.test(old))it.f2lOrder=Number(old);
+  it.name=slot+'-'+edgePos+eo+'/'+cornerPos+'W'+white+it.name.slice(match[0].length);
+}
+for(const it of items){
+  it.scramble=orientScramble(it.category,it.scramble);
+  updateF2LName(it);
+  it.alg=groupedAlg(it.category,it.alg);
+}
+// 出題内容は保存せず、種目ごとに記録と表示設定だけを引き継ぐ。
+const crossModes=[
+  ['one','1個未完成','初級'],['adj','2個未完成・隣接','中級'],
+  ['opp','2個未完成・対面','中級'],['three','3個未完成','中級'],
+  ...f2lSlots.map(s=>[s,'X-Cross '+s,'上級']),['double','Double X-Cross','上級']
+];
+for(const [kind,name,level] of crossModes){
+  const id='cross-'+kind,old=items.find(i=>i.id===id);
+  const entry={id,kind,name,level,category:'Cross',alg:'',scramble:'',times:old?.times||[],hidden:old?.hidden??true};
+  if(old)Object.assign(old,entry);else items.push(entry);
+}
+let crossQuestion=null,crossEngine=null;
+function makeCrossEngine(){
+  // 各パーツのステッカー1枚の現在位置で、その位置・向きを一意に表す。
+  const moves=[...faces].flatMap(f=>[f,f+"'",f+'2']);
+  const perms=moves.map(m=>net(invert([m]),true));
+  const down=[46,50,52,48]; // DF, DR, DB, DL
+  const edge=slots.flatMap(({p},i)=>p.filter(Boolean).length===2?[i]:[]);
+  const transitions=perms.map(p=>edge.map(i=>edge.indexOf(p[i])));
+  const encode=([a,b,c,d])=>((a*24+b)*24+c)*24+d;
+  const goal=down.map(i=>edge.indexOf(i));
+  const root=encode(goal),back=new Int8Array(24**4).fill(-1);
+  const buckets={one:[],adj:[],opp:[],three:[]};
+  const inverseIndex=i=>i%3===2?i:i%3===0?i+1:i-1;
+  function step(k,t){
+    return ((t[Math.floor(k/13824)]*24+t[Math.floor(k/576)%24])*24+t[Math.floor(k/24)%24])*24+t[k%24];
+  }
+  function buildCross(){
+    // 完成状態から幅優先で全190080配置を探索。各配置に最短の戻り手を記録。
+    const queue=new Uint32Array(190080);
+    queue[0]=root;back[root]=-2;
+    for(let head=0,end=1;head<end;head++){
+      const k=queue[head];
+      const mask=(Math.floor(k/13824)!==goal[0]?1:0)|(Math.floor(k/576)%24!==goal[1]?2:0)|
+        (Math.floor(k/24)%24!==goal[2]?4:0)|(k%24!==goal[3]?8:0);
+      if(mask&&mask!==15){
+        const kind=[1,2,4,8].includes(mask)?'one':[5,10].includes(mask)?'opp':[7,11,13,14].includes(mask)?'three':'adj';
+        buckets[kind].push(k);
+      }
+      for(let j=0;j<18;j++){
+        const next=step(k,transitions[j]);
+        if(back[next]!==-1)continue;
+        back[next]=inverseIndex(j);queue[end++]=next;
+      }
+    }
+  }
+  const pick=list=>list[Math.floor(Math.random()*list.length)];
+  function solveCross(k){
+    const result=[];
+    while(k!==root){
+      const j=back[k];result.push(moves[j]);k=step(k,transitions[j]);
+    }
+    return result;
+  }
+  const turn=(state,j)=>state.map(i=>perms[j][i]);
+  const key=state=>String.fromCharCode(...state);
+  function xGoal(targets){
+    return down.concat(targets.flatMap(s=>[0,-1].map(y=>slots.findIndex(({p,n})=>
+      p[0]===(s[1]==='R'?1:-1)&&p[1]===y&&p[2]===(s[0]==='F'?1:-1)&&n[0]!==0))));
+  }
+  // 7手以内の問題に限定し、完成側3手・出題側4手の全探索で最短解を求める。
+  function solveX(goal,start){
+    const solved=new Map();
+    let best=null;
+    function walk(state,path,limit,fromGoal){
+      const k=key(state);
+      if(fromGoal){
+        if(!solved.has(k)||solved.get(k).length>path.length)solved.set(k,path);
+      }else if(solved.has(k)){
+        const tail=solved.get(k);
+        if(!best||best.length>path.length+tail.length)best=path.concat(invert(tail));
+      }
+      if(path.length===limit||(!fromGoal&&best&&path.length+1>=best.length))return;
+      for(let j=0;j<18;j++){
+        if(path.length&&path.at(-1)[0]===moves[j][0])continue;
+        walk(turn(state,j),path.concat(moves[j]),limit,fromGoal);
+      }
+    }
+    walk(goal,[],3,true);walk(start,[],4,false);
+    return best;
+  }
+  function generateDrill(kind,previous){
+    const targets=kind==='double'?pick([['FR','FL'],['FR','BR'],['FR','BL'],['FL','BR'],['FL','BL'],['BR','BL']]):
+      f2lSlots.includes(kind)?[kind]:[];
+    const goalX=xGoal(targets);
+    let setup,answer,state;
+    if(!targets.length){
+      if(back[root]===-1)buildCross();
+      let k;
+      do{k=pick(buckets[kind])}while(String(k)===previous);
+      state=String(k);answer=solveCross(k);
+      // 目標から別の配置を経由し、最短解の単純な逆順を避ける。
+      const detour=[];
+      while(detour.length<3){
+        const j=Math.floor(Math.random()*moves.length);
+        if(detour.at(-1)?.[0]===moves[j][0]||step(k,transitions[j])===k)continue;
+        detour.push(moves[j]);k=step(k,transitions[j]);
+      }
+      setup=invert(detour.concat(solveCross(k)));
+    }else{
+      let pos;
+      do{
+        setup=[];pos=goalX;
+        while(setup.length<7){
+          const j=Math.floor(Math.random()*moves.length);
+          if(setup.length&&setup.at(-1)[0]===moves[j][0])continue;
+          setup.push(moves[j]);pos=turn(pos,j);
+        }
+        state=key(pos);
+      }while(state===previous||down.every((v,i)=>v===pos[i])||
+        targets.some((_,i)=>pos[4+2*i]===goalX[4+2*i]&&pos[5+2*i]===goalX[5+2*i]));
+      answer=solveX(goalX,pos);
+    }
+    // 対象外のスロットと上段だけを先に混ぜ、六面完成を解答の条件から外す。
+    const free=f2lSlots.filter(s=>!targets.includes(s));
+    const prefix=[];
+    for(let i=0;i<3;i++){
+      const m={FR:'R',FL:"L'",BR:"R'",BL:'L'}[pick(free)];
+      prefix.push(m,pick(['U',"U'",'U2']),...invert([m]),pick(['U',"U'",'U2']));
+    }
+    const scramble=[];
+    for(const m of prefix.concat(setup)){
+      if(scramble.at(-1)?.[0]!==m[0]){scramble.push(m);continue}
+      const power=t=>t.endsWith("'")?3:t.endsWith('2')?2:1;
+      const n=(power(scramble.pop())+power(m))%4;
+      if(n)scramble.push(m[0]+['','','2',"'"][n]);
+    }
+    if(!answer)throw Error('Crossの最短解が見つかりませんでした');
+    const check=net(scramble.concat(answer),true);
+    if(!goalX.every(i=>check[i]===i))throw Error('Crossの出題条件を確認できませんでした');
+    return {state,targets,scramble:format(scramble),alg:format(answer),count:answer.length};
+  }
+  return generateDrill;
+}
+const lastCrossStates=new Map();
+function getCrossQuestion(it){
+  if(crossQuestion?.id!==it.id){
+    crossEngine??=makeCrossEngine();
+    const question=crossEngine(it.kind,lastCrossStates.get(it.id));
+    lastCrossStates.set(it.id,question.state);
+    crossQuestion={id:it.id,...question};
+  }
+  return crossQuestion;
+}
+el('showHidden').checked=load(KEY+'-showHidden',false)===true;
+let hideAlg=load(KEY+'-hide',true),toggledItemId=load(KEY+'-revealed',null);
+if(!items.some(i=>i.id===selectedId&&(!i.hidden||el('showHidden').checked)))selectedId=items.find(i=>!i.hidden)?.id||null;
+function savePracticeView(){
+  localStorage.setItem(KEY+'-showHidden',JSON.stringify(el('showHidden').checked));
+  localStorage.setItem(KEY+'-revealed',JSON.stringify(toggledItemId));
+}
+const savePractice=()=>{
+  try{
+  localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(KEY+'-cats',JSON.stringify(customCats));
+  localStorage.setItem(KEY+'-selected',JSON.stringify(selectedId));localStorage.setItem(KEY+'-hide',JSON.stringify(hideAlg));
+  savePracticeView();
+  el('practiceStorageWarning').hidden=true;
+  }catch(error){el('practiceStorageWarning').hidden=false}
+};
+const current=()=>items.find(i=>i.id===selectedId);
+/* ---------- モード切替 ---------- */
+const orientation=['rotateX(90deg)','rotateY(-90deg)','','rotateY(90deg)','rotateY(180deg)','rotateX(-90deg)'];
+function render3d(moves,active=()=>false){
+  const state=net(moves),layer=document.createElement('div');
+  const palette=run3d?.palette||(isPractice()?[5,3,2,1,4,0]:null);
+  layer.className='play3d-layer';
+  const tiles=slots.map(({p,c},i)=>{
+    const tile=document.createElement('div'),sticker=document.createElement('i');
+    tile.className='play3d-tile';
+    const [x,y,z]=p.map((v,k)=>v*2+normals[c][k]);
+    tile.style.transform='translate3d(calc(var(--size) * '+x/6+'),calc(var(--size) * '+(-y/6)+'),calc(var(--size) * '+z/6+')) '+orientation[c];
+    sticker.style.backgroundColor=colors[palette?.[state[i]]??state[i]];
+    tile.append(sticker);
+    if(active(p))layer.append(tile);
+    return tile;
+  });
+  el('play3dCube').replaceChildren(...tiles.filter(tile=>!tile.parentNode),layer);
+  return layer;
+}
+let peekAnimation;
+function peek3d(dir){
+  const view={
+    right:'rotateX(-14deg) rotateY(26deg)',
+    up:'rotateX(29deg) rotateY(-20deg)',
+    left:'rotateX(-14deg) rotateY(-110deg)',
+    down:'rotateX(-104deg) rotateY(-20deg)'
+  }[dir];
+  if(!view)return;
+  peekAnimation?.cancel();
+  const rest='rotateX(-14deg) rotateY(-20deg)';
+  peekAnimation=el('play3dCube').animate([
+    {transform:rest},{transform:view,offset:.29},{transform:view,offset:.71},{transform:rest}
+  ],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:750,easing:'ease-in-out'});
+}
+
+let use3d=load(KEY+'-3d',false)===true;
+let run3d=null;
+let freePractice=load(KEY+'-free-practice',false)===true;
+let freeAttack=load(KEY+'-free-attack',false)===true;
+const isUntimed3d=()=>isPractice()?freePractice:freeAttack;
+el('toggle3d').innerHTML=cubeModeIcon+'<svg class="clock-badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="6.5"/><path d="M10 3h4m-2 0v4.5m5 1 2-2M12 11v3l2 1"/></svg>';
+el('toggleFree3d').innerHTML=cubeModeIcon;
+for(const title of el('practiceSummary').querySelectorAll('strong'))title.insertAdjacentHTML('afterbegin',cubeModeIcon);
+function sync3dButtons(){
+  el('toggleFree3d').hidden=false;
+  el('toggleFree3d').setAttribute('aria-pressed',String(isUntimed3d()));
+  el('toggle3d').setAttribute('aria-pressed',String(use3d&&!isUntimed3d()));
+  const label=isPractice()?'計測あり3D練習':'3Dタイムアタック';
+  el('toggle3d').setAttribute('aria-label',label);
+  el('toggle3d').title=label;
+  el('practiceReady').textContent=freePractice?'練習':'Ready';
+  readyButton.textContent=freeAttack?'練習':'Ready';
+}
+function save3dMode(){
+  try{
+    localStorage.setItem(KEY+'-3d',JSON.stringify(use3d));
+    localStorage.setItem(KEY+'-free-practice',JSON.stringify(freePractice));
+    localStorage.setItem(KEY+'-free-attack',JSON.stringify(freeAttack));
+  }catch{}
+  sync3dButtons();
+}
+el('toggleFree3d').onclick=()=>{
+  if(isPractice())freePractice=!freePractice;
+  else freeAttack=!freeAttack;
+  save3dMode();
+};
+el('toggle3d').onclick=e=>{
+  use3d=isUntimed3d()||!use3d;
+  if(isPractice())freePractice=false;
+  else freeAttack=false;
+  if(e.detail)e.currentTarget.blur();
+  save3dMode();
+};
+function close3dRun(){
+  el('play3dAlg').hidden=true;
+  if(run3d){
+    run3d.animation?.cancel();
+    peekAnimation?.cancel();
+    run3d=null;
+    resetInput();
+  }
+  el('play3d').hidden=true;
+  el('clock').hidden=false;
+  el('timer').classList.remove('is-3d','is-practice-3d','is-3d-ready');
+}
+function inspectionPenalty(elapsed){
+  return elapsed>=17000?'DNF':elapsed>=15000?'+2':'';
+}
+function endInspection(at){
+  cancelAnimationFrame(frame);
+  run3d.penalty=inspectionPenalty(at-run3d.inspectionStart);
+  if(!isPractice()&&run3d.penalty==='DNF'){record(at,true);return}
+  resetInput();
+  el('play3dHint').textContent='キューブをタップで停止・下スワイプでキャンセル'+
+    (run3d.penalty?'　'+run3d.penalty:'');
+  el('clock').value='0.00';
+  startClock(at);
+}
+function open3dRun(at){
+  close3dRun();
+  const practice=isPractice(),item=practice?current():null;
+  const problem=item?.kind?getCrossQuestion(item):item;
+  const shown=practice?tokens(problem.scramble):currentMoves().slice();
+  const palette=Array.from(faces,(_,i)=>i);
+  if(practice){
+    const state=net(shown);
+    [5,3,2,1,4,0].forEach((color,face)=>{palette[state[face*9+4]]=color});
+  }
+  const free=isUntimed3d();
+  if(practice&&free){
+    const alg=el('play3dAlg');
+    const show=visible=>{
+      alg.setAttribute('aria-expanded',String(visible));
+      alg.innerHTML=visible?spans(problem.alg):'タップで手順を表示';
+      alg.scrollTop=0;
+    };
+    alg.hidden=false;
+    show(el('stage').getAttribute('aria-expanded')==='true');
+    alg.onclick=()=>show(alg.getAttribute('aria-expanded')!=='true');
+  }
+  run3d={shown,palette,pending:[],playing:false,animation:null,inspectionStart:at,penalty:'',free};
+  resetInput();
+  render3d(run3d.shown);
+  el('play3d').hidden=false;
+  el('timer').classList.add('is-3d');
+  if(practice)el('timer').classList.add('is-practice-3d');
+  if(free){
+    el('clock').hidden=true;
+    el('play3dHint').textContent='キューブをタップで練習を終了';
+    return;
+  }
+  el('play3dHint').textContent='インスペクション中・キューブをタップまたはSpaceで計測開始';
+  function inspect(now){
+    const elapsed=Math.max(0,now-at);
+    if(!practice&&elapsed>=17000){record(now,true);return}
+    el('clock').value=inspectionPenalty(elapsed)||String(Math.ceil((15000-elapsed)/1000));
+    frame=requestAnimationFrame(inspect);
+  }
+  inspect(performance.now());
+}
+async function play3d(run){
+  if(run.playing)return;
+  run.playing=true;
+  try{
+    while(run3d===run&&run.pending.length){
+      const move=run.pending.shift(),symbol=move[0];
+      const reference={M:'L',E:'D',S:'F',x:'R',y:'U',z:'F'}[symbol]||symbol.toUpperCase();
+      const normal=normals[faces.indexOf(reference)],axis=normal.findIndex(Boolean),sign=normal[axis];
+      const layer=render3d(run.shown,p=>'xyz'.includes(symbol)||('MES'.includes(symbol)?p[axis]===0:
+        p[axis]===sign||('ulfrbd'.includes(symbol)&&p[axis]===0)));
+      const degrees=move.endsWith('2')?180:move.endsWith('3')?270:90;
+      const angle=degrees*(move.includes("'")?-1:1)*sign*(axis===1?-1:1);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const rotation='rotate'+'XYZ'[axis];
+        run.animation=layer.animate([{transform:rotation+'(0deg)'},{transform:rotation+'('+angle+'deg)'}],
+          {duration:155,easing:'ease-out'});
+        try{await run.animation.finished}catch(error){if(run3d!==run)return;throw error}
+      }
+      if(run3d!==run)return;
+      run.shown.push(move);
+      render3d(run.shown);
+    }
+  }finally{run.playing=false}
+}
+
+const bulkIds=new Set();
+const modeButtons=el('mode').querySelectorAll('button[data-mode]');
+let mode=load(KEY+'-mode','attack')==='practice'?'practice':'attack';
+const isPractice=()=>mode==='practice';
+function applyMode(){
+  bulkIds.clear();
+  crossQuestion=null;
+  const practice=isPractice();
+  sync3dButtons();
+  for(const button of modeButtons)button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+  el('attackView').hidden=practice;el('practiceView').hidden=!practice;
+  reset();cancelSymbol();
+  try{localStorage.setItem(KEY+'-mode',JSON.stringify(mode))}catch{el('practiceStorageWarning').hidden=false}
+  if(practice)drawPractice();
+  else draw();
+}
+for(const button of modeButtons)button.onclick=e=>{
+  if(e.detail)button.blur();
+  if(button.dataset.mode===mode)return;
+  mode=button.dataset.mode;
+  applyMode();
+};
+/* ---------- 練習モード：一覧 ---------- */
+function fillCats(){
+  const f=el('cat'),t=el('fCat'),fv=f.value,tv=t.value,cats=allCats();
+  const filters=[...new Set([...cats,...items.map(i=>i.category)])];
+  const editCats=[...cats];
+  if(editing?.category&&!cats.includes(editing.category))editCats.push(editing.category);
+  f.replaceChildren(new Option('分類すべて',''),...filters.map(c=>new Option(c,c)));
+  t.replaceChildren(...editCats.map(c=>new Option(c,c)));
+  f.value=filters.includes(fv)?fv:'';
+  if(editCats.includes(tv))t.value=tv;
+}
+function baseName(item){
+  const name=item.name.replace(/\s*【持替有】$/,'');
+  return item.category==='OLL'?name.replace(/^#?(\d+)(?=\s|$)/,'#$1'):name;
+}
+function practiceName(item){
+  const hasRotation=/[xyz]/.test(item.alg);
+  return baseName(item)+(hasRotation?' 【持替有】':'');
+}
+const practiceOrder=new Intl.Collator('ja',{numeric:true,sensitivity:'base'});
+function filtered(){
+  const q=el('q').value.trim().toLowerCase(),c=el('cat').value,level=el('level').value,all=el('showHidden').checked;
+  return items.filter(i=>(all||!i.hidden)&&(!c||i.category===c)&&(!level||i.level===level)&&practiceName(i).toLowerCase().includes(q))
+    .sort((a,b)=>practiceOrder.compare(a.category,b.category)||
+      (a.category==='F2L'&&b.category==='F2L'&&f2lSlot(a)-f2lSlot(b))||
+      (a.category==='F2L'&&b.category==='F2L'&&((a.f2lOrder??Infinity)-(b.f2lOrder??Infinity)))||
+      practiceOrder.compare(practiceName(a),practiceName(b)));
+}
+function updateBulk(list=filtered()){
+  const picked=list.filter(it=>bulkIds.has(it.id));
+  const all=el('bulkAll');
+  all.disabled=!list.length;
+  all.checked=!!list.length&&picked.length===list.length;
+  all.indeterminate=!!picked.length&&!all.checked;
+  el('resultCount').textContent=picked.length+'/'+list.length+'件選択';
+  el('bulkShow').disabled=!picked.some(it=>it.hidden);
+  el('bulkHide').disabled=!picked.some(it=>!it.hidden);
+  el('bulkDelete').disabled=!picked.some(it=>!it.kind);
+}
+function drawList(){
+  const list=filtered();
+  const visible=new Set(list.map(it=>it.id));
+  for(const id of bulkIds)if(!visible.has(id))bulkIds.delete(id);
+  updateBulk(list);
+  el('algList').innerHTML=list.length?list.map(i=>
+    '<div class="alg-row'+(i.hidden?' is-hidden':'')+(i.id===selectedId?' selected':'')+'" data-id="'+i.id+'">'+
+    '<label class="check bulk-pick"><input type="checkbox" aria-label="'+esc(practiceName(i))+'を選択"'+(bulkIds.has(i.id)?' checked':'')+'></label>'+
+    '<button class="alg-main" data-select>'+tag(i.category)+'<strong>'+esc(practiceName(i))+(i.hidden?'<span class="hidden-mark">非表示</span>':'')+'</strong>'+
+    '<span class="time">'+esc(i.level||'未設定')+(i.times.length?'<br>best '+fmt(min(practiceTimes(i).filter(Number.isFinite))):'')+'</span>'+(i.kind?'<small>ランダム</small>':hideAlg?'':'<small>'+esc(i.alg)+'</small>')+'</button>'+
+    '<button class="more" data-more aria-label="'+esc(practiceName(i))+'の操作">⋯</button></div>').join('')
+    :'<p class="empty">'+(items.length?'条件に一致する手順はありません':'手順がありません')+'</p>';
+}
+el('bulkAll').onchange=e=>{
+  bulkIds.clear();
+  if(e.target.checked)for(const it of filtered())bulkIds.add(it.id);
+  drawList();
+};
+el('algList').onchange=e=>{
+  if(!e.target.closest('.bulk-pick'))return;
+  const id=e.target.closest('[data-id]').dataset.id;
+  if(e.target.checked)bulkIds.add(id);else bulkIds.delete(id);
+  updateBulk();
+};
+function setResultVisibility(hidden){
+  const targets=filtered().filter(it=>bulkIds.has(it.id)&&it.hidden!==hidden);
+  if(!targets.length)return;
+  const label=hidden?'非表示':'表示';
+  askConfirm('選択した手順のうち、'+targets.length+'件を'+label+'にしますか？',()=>{
+    bulkIds.clear();
+    for(const it of targets)it.hidden=hidden;
+    if(hidden&&!el('showHidden').checked&&targets.includes(current())){
+      selectedId=null;toggledItemId=null;
+    }
+    savePractice();drawPractice();
+  },label+'にする');
+}
+el('bulkShow').onclick=()=>setResultVisibility(false);
+el('bulkHide').onclick=()=>setResultVisibility(true);
+el('bulkDelete').onclick=()=>{
+  const targets=new Set(filtered().filter(it=>bulkIds.has(it.id)&&!it.kind));
+  if(!targets.size)return;
+  const protectedNote=bulkIds.size>targets.size?'ランダム出題は除外します。':'';
+  askConfirm(protectedNote+'選択した手順'+targets.size+'件とその練習記録を削除しますか？ この操作は取り消せません。',()=>{
+    if(targets.has(current())){selectedId=null;toggledItemId=null}
+    items=items.filter(it=>!targets.has(it));
+    bulkIds.clear();
+    savePractice();drawPractice();
+  });
+};
+el('algList').onclick=e=>{
+  if(e.target.closest('.bulk-pick'))return;
+  const row=e.target.closest('[data-id]');if(!row)return;
+  if(e.target.closest('[data-more]'))openMenu(row.dataset.id);
+  else{selectedId=row.dataset.id;toggledItemId=null;crossQuestion=null;savePractice();drawPractice()}
+};
+el('q').oninput=el('cat').onchange=el('level').onchange=el('showHidden').onchange=e=>{
+  bulkIds.clear();
+  if(!el('showHidden').checked&&current()?.hidden){selectedId=null;toggledItemId=null;drawStage()}
+  if(e.target===el('showHidden'))savePractice();
+  drawList();
+  el('algList').scrollTop=0;
+};
+el('q').onkeydown=e=>{if(e.key==='Enter')el('q').blur()};
+el('optHide').checked=hideAlg;
+const csvHeader=['分類','名称','レベル','手順','スクランブル','非表示','F2L順'];
+const csvFixed=()=>items.filter(it=>!it.kind);
+const csvFields=it=>[it.category,it.name,it.level,it.alg,it.scramble,it.hidden?'1':'0',it.f2lOrder??''];
+const csvKey=it=>JSON.stringify([it.category,it.category==='F2L'?f2lSlot(it):null,it.alg.replace(/[()\s]/g,'')]);
+function practiceCSVText(){
+  const quote=value=>{
+    let s=String(value);
+    if(/^[\s']*[=+@-]/.test(s))s="'"+s;
+    return '"'+s.replaceAll('"','""')+'"';
+  };
+  return '\uFEFF'+[csvHeader,...csvFixed().map(csvFields)].map(row=>row.map(quote).join(',')).join('\r\n');
+}
+function readPracticeCSV(text){
+  const rows=[];
+  let row=[],field='',quoted=false,closed=false;
+  text=text.replace(/^\uFEFF/,'');
+  for(let i=0;i<=text.length;i++){
+    const c=text[i]??'\n';
+    if(quoted){
+      if(c!=='"')field+=c;
+      else if(text[i+1]==='"'){field+='"';i++}
+      else{quoted=false;closed=true}
+    }else if(c===','||c==='\n'||c==='\r'){
+      row.push(field);field='';closed=false;
+      if(row.length>7)throw Error('列数が多すぎます。');
+      if(c!==','){
+        if(row.length>1||row[0])rows.push(row);
+        row=[];
+        if(c==='\r'&&text[i+1]==='\n')i++;
+      }
+    }else if(closed||c==='"'&&field)throw Error('引用符の位置を確認してください。');
+    else if(c==='"')quoted=true;
+    else field+=c;
+  }
+  if(quoted)throw Error('引用符が閉じていません。');
+  const header=rows.shift();
+  if(!header||![6,7].includes(header.length)||header.some((v,i)=>v!==csvHeader[i]))
+    throw Error('見出しが違います。保存したCSVの形式を使用してください。');
+  const seen=new Set(csvFixed().map(csvKey)),added=[];
+  const valid=s=>s.length<=4096&&displayTokens(s).join('')===s.replace(/\s/g,'').replace(/[’′]/g,"'")&&/[ULFRBDulfrbdMESxyz]/.test(s);
+  rows.forEach((r,i)=>{
+    const [category,name,level,alg,scramble,h,order='']=r.map(v=>v.replace(/^'(?=[\s']*[=+@-])/,''));
+    if(r.length!==header.length||!name.trim()||!category.trim()||!['初級','中級','上級'].includes(level)||
+      !valid(alg)||scramble&&!valid(scramble)||!['0','1'].includes(h)||! /^\d{0,8}$/.test(order))
+      throw Error((i+2)+'行目の手順、分類、名称、レベル、非表示（0/1）または順番を確認してください。');
+    const it={category,name,level,alg,scramble:scramble||orientScramble(category,format(invert(tokens(alg)))),hidden:h==='1',times:[]};
+    if(order)it.f2lOrder=Number(order);
+    const key=csvKey(it);
+    if(!seen.has(key)){seen.add(key);added.push(it)}
+  });
+  return {added,skipped:rows.length-added.length};
+}
+let csvPending=[];
+const csvStatus=el('csvStatus'),csvApply=el('csvApply'),csvFile=el('csvFile');
+function resetCSV(){csvPending=[];csvApply.hidden=true;csvStatus.textContent='';csvFile.value=''}
+el('practiceCSV').onclick=()=>{
+  resetCSV();
+  el('csvSave').textContent='CSVを保存（'+csvFixed().length+'件）';
+  el('csvDialog').showModal();
+};
+el('csvClose').onclick=()=>el('csvDialog').close();
+el('csvDialog').onclose=resetCSV;
+el('csvSave').onclick=()=>{
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([practiceCSVText()],{type:'text/csv;charset=utf-8'}));
+  a.href=url;a.download='cube-practice-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+el('csvChoose').onclick=()=>{resetCSV();csvFile.click()};
+csvFile.onchange=async()=>{
+  const file=csvFile.files[0];
+  if(!file)return;
+  try{
+    if(file.size>5*1024*1024)throw Error('5MB以下のCSVを選択してください。');
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(csvFile.files[0]!==file)return;
+    const {added,skipped}=readPracticeCSV(text);
+    csvPending=added;
+    csvStatus.textContent=file.name+'\n追加 '+added.length+'件 ／ 重複 '+skipped+'件';
+    csvApply.hidden=!added.length;
+    csvApply.textContent=added.length+'件を追加する';
+  }catch(e){csvStatus.textContent='読み込めませんでした。'+e.message}
+};
+csvApply.onclick=()=>{
+  if(!csvPending.length)return;
+  const prefix='csv-'+Date.now()+'-';
+  const next=items.concat(csvPending.map((it,i)=>({...it,id:prefix+i})));
+  try{localStorage.setItem(KEY,JSON.stringify(next))}
+  catch{csvStatus.textContent='保存できませんでした。ブラウザの空き容量を確認してください。';return}
+  items=next;
+  csvStatus.textContent=csvPending.length+'件を追加しました。非表示の手順は「非表示も表示」で確認できます。';
+  csvPending=[];csvApply.hidden=true;
+  el('csvSave').textContent='CSVを保存（'+csvFixed().length+'件）';
+  fillCats();drawPractice();
+};
+el('optHide').onchange=()=>{hideAlg=el('optHide').checked;toggledItemId=null;savePractice();drawPractice()};
+/* ---------- 練習モード：スクランブルエリア ---------- */
+function practiceTimes(it){
+  return it.times.map((time,i)=>{
+    const penalty=it.attemptDetails?.[i]?.penalty;
+    return penalty==='DNF'?Infinity:time+(penalty==='+2'?2:0);
+  });
+}
+el('practiceHistory').onclick=()=>{
+  const it=current();
+  if(!it?.times.length)return;
+  el('practiceHistoryTitle').textContent=practiceName(it)+' の練習履歴';
+  const adjusted=practiceTimes(it);
+  const on=[],off=[];
+  adjusted.forEach((time,i)=>(it.attemptDetails?.[i]?.is3d?on:off).push(time));
+  el('practiceBest3d').textContent=fmt(min(on.filter(Number.isFinite)));
+  el('practiceBestOff').textContent=fmt(min(off.filter(Number.isFinite)));
+  el('practiceCountOff').textContent=off.length+'回';
+  el('practiceCount3d').textContent=on.length+'回';
+  el('practiceHistoryList').innerHTML=it.times.map((time,i)=>{
+    const detail=it.attemptDetails?.[i];
+    const icon=recordModeIcon(detail?.is3d);
+    const penalty=['+2','DNF'].includes(detail?.penalty)?detail.penalty:'';
+    return '<li><span class="record-time"><span>'+icon+'</span><span>'+fmt(adjusted[i]===Infinity?time:adjusted[i])+'</span><span class="record-penalty">'+penalty+'</span></span></li>';
+  }).reverse().join('');
+  el('practiceHistoryDialog').showModal();
+};
+function drawStage(){
+  const it=current();
+  el('practiceHistory').disabled=!it?.times.length;
+  el('practiceReady').disabled=!it;
+  el('practiceZoom').disabled=!it;
+  if(!it){
+    el('stage').innerHTML='<p class="placeholder">一覧から練習する手順を選んでください</p>';
+    el('stats').innerHTML='';drawNet(el('practiceNet'),[]);return;
+  }
+  const showAlg=toggledItemId===it.id?hideAlg:!hideAlg;
+  const problem=it.kind?getCrossQuestion(it):it;
+  const targetLabel=it.kind==='double'?'（'+problem.targets.join('・')+'）':'';
+  el('stage').setAttribute('aria-expanded',String(showAlg));
+  el('stage').innerHTML='<div class="stage-title">'+tag(it.category)+'<strong>'+esc(practiceName(it)+targetLabel)+'</strong>'+(it.hidden?'<span class="hidden-mark">非表示</span>':'')+'</div>'+
+    '<div class="lbl">'+(it.kind?'最短手順'+(showAlg?'（'+problem.count+'手）':''):'手順')+'</div>'+
+    (showAlg?'<div class="mono alg-text">'+spans(problem.alg)+'</div>':'<div class="hidden-alg">手順を隠しています</div>')+
+    '<div class="lbl">スクランブル</div><div class="mono">'+spans(problem.scramble)+'</div>';
+  const t=practiceTimes(it).filter(Number.isFinite);
+  el('stats').innerHTML='ベスト<br><b>'+fmt(min(t))+'</b>';
+  drawNet(el('practiceNet'),tokens(problem.scramble));
+}
+function drawPractice(){drawList();drawStage()}
+const practiceArea=el('stage').closest('.scramble');
+let stagePress=null;
+function togglePracticeMoves(){
+  const item=current();
+  if(!item)return;
+  toggledItemId=toggledItemId===item.id?null:item.id;
+  try{savePracticeView()}catch{el('practiceStorageWarning').hidden=false}
+  drawStage();
+  el('stage').scrollTop=0;
+}
+practiceArea.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  stagePress=e;
+};
+practiceArea.onpointermove=e=>{
+  if(stagePress?.pointerId===e.pointerId&&Math.hypot(e.clientX-stagePress.clientX,e.clientY-stagePress.clientY)>10)stagePress=null;
+};
+practiceArea.onpointercancel=()=>stagePress=null;
+practiceArea.onpointerup=e=>{
+  const down=stagePress;
+  stagePress=null;
+  if(down?.pointerId!==e.pointerId||e.target.closest('button')||e.timeStamp-down.timeStamp>=350)return;
+  if(Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<=10)togglePracticeMoves();
+};
+el('stage').onclick=e=>{if(e.detail===0&&!e.pointerType)togglePracticeMoves()};
+el('stage').onkeydown=e=>{if(e.key==='Enter')togglePracticeMoves()};
+/* ---------- 共通の削除確認 ---------- */
+const confirmDialog=el('confirm');let confirmAction=null;
+function askConfirm(message,action,label='削除'){
+  const accept=confirmDialog.querySelector('button[value="delete"]');
+  accept.textContent=label;
+  accept.className=label==='削除'?'danger':'primary';
+  el('confirmMessage').textContent=message;confirmAction=action;
+  confirmDialog.returnValue='cancel';confirmDialog.showModal();
+}
+confirmDialog.onclose=()=>{const a=confirmAction;confirmAction=null;if(confirmDialog.returnValue==='delete')a?.()};
+function deleteItem(it){
+  if(it.kind)return;
+  askConfirm('「'+practiceName(it)+'」を削除しますか？',()=>{
+    items=items.filter(i=>i!==it);
+    if(selectedId===it.id)selectedId=null;
+    savePractice();itemDialog.close();drawPractice();
+  });
+}
+/* ---------- 「⋯」メニュー ---------- */
+let menuId=null;
+function openMenu(id){
+  menuId=id;const it=items.find(i=>i.id===id);
+  el('menuTitle').textContent=practiceName(it);
+  el('menuHide').textContent=it.hidden?'👁　表示する':'⊘　非表示にする';
+  
+  el('menuDelete').textContent='🗑　削除';
+  el('menuDelete').hidden=el('menuEdit').hidden=!!it.kind;
+  el('menu').showModal();
+}
+el('menuClose').onclick=()=>el('menu').close();
+el('menuEdit').onclick=()=>{el('menu').close();openItem(items.find(i=>i.id===menuId))};
+el('menuHide').onclick=()=>{const it=items.find(i=>i.id===menuId);it.hidden=!it.hidden;if(it.hidden&&selectedId===it.id&&!el('showHidden').checked)selectedId=null;savePractice();el('menu').close();drawPractice()};
+el('menuDelete').onclick=()=>{el('menu').close();deleteItem(items.find(i=>i.id===menuId))};
+/* ---------- 追加・編集ダイアログ ---------- */
+const itemDialog=el('itemDialog');let editing=null;
+function setField(field,value){field.dataset.value=value;field.textContent=value}
+function openItem(it){
+  if(it?.kind)return;
+  editing=it||null;
+  fillCats();
+  el('itemTitle').textContent=it?'手順を編集':'手順を追加';
+  el('fName').value=it?baseName(it):'';
+  const selectedCategory=el('cat').value;
+  el('fCat').value=it?.category||(allCats().includes(selectedCategory)?selectedCategory:'PLL');
+  el('fLevel').value=it?.level||el('level').value||'初級';
+  setField(el('fAlg'),it?.alg||'');setField(el('fScr'),it?.scramble||'');
+  el('fHidden').checked=!!it?.hidden;
+  el('itemDelete').hidden=!it;el('fError').textContent='';
+  updateCheck();itemDialog.showModal();
+  if(!it)el('fName').focus();
+}
+function updateCheck(){
+  const field=el('fScr'),adjusted=orientScramble(el('fCat').value,field.dataset.value);
+  if(adjusted!==field.dataset.value)setField(field,adjusted);
+  const alg=el('fAlg').dataset.value,scr=el('fScr').dataset.value,p=el('fCheck');
+  drawNet(el('fNet'),tokens(scr));
+  p.className='';
+  if(!tokens(alg).length)p.textContent='手順を入力すると、スクランブルで揃うか確認できます。';
+  else if(!tokens(scr).length)p.textContent='スクランブルが空欄です。保存時に手順の逆で自動作成します。';
+  else if(solves(scr,alg)){p.className='ok';p.textContent='✓ スクランブル後に手順を回すと全面揃います。'}
+  else{p.className='ng';p.textContent='⚠ この手順を回しても全面揃いません。'}
+}
+el('fCat').onchange=updateCheck;
+el('itemCancel').onclick=()=>itemDialog.close();
+el('fInvert').onclick=()=>{setField(el('fScr'),format(invert(tokens(el('fAlg').dataset.value))));updateCheck()};
+el('itemDelete').onclick=()=>deleteItem(editing);
+el('itemSave').onclick=()=>{
+  const name=el('fName').value.trim(),alg=el('fAlg').dataset.value;
+  if(!name){el('fError').textContent='名称を入力してください。';el('fName').focus();return}
+  if(!tokens(alg).some(m=>!'()/'.includes(m))){el('fError').textContent='練習したい手順を入力してください。';return}
+  const scramble=orientScramble(el('fCat').value,tokens(el('fScr').dataset.value).length?el('fScr').dataset.value:format(invert(tokens(alg))));
+  const data={name,category:el('fCat').value,level:el('fLevel').value,alg,scramble,hidden:el('fHidden').checked};
+  data.alg=groupedAlg(data.category,alg);
+  updateF2LName(data);
+  if(editing)Object.assign(editing,data);
+  else{const it={id:'u'+Date.now(),times:[],...data};items.push(it);editing=it}
+  if(editing.hidden)el('showHidden').checked=true;
+  selectedId=editing.id;toggledItemId=null;savePractice();itemDialog.close();
+  if(!filtered().includes(editing)){el('q').value='';el('cat').value='';el('level').value=''}
+  drawPractice();
+  requestAnimationFrame(()=>el('algList').querySelector('.selected')?.scrollIntoView({block:'nearest'}));
+};
+el('addItem').onclick=()=>openItem(null);
+for(const f of [el('fAlg'),el('fScr')]){
+  f.onclick=()=>openKeyboard(f);
+  f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openKeyboard(f)}};
+}
+/* ---------- 分類の管理 ---------- */
+let renamingCategory=null;
+function resetCategoryForm(){
+  renamingCategory=null;
+  el('catName').value='';
+  el('catAdd').textContent='追加';
+  el('catError').textContent='';
+}
+function drawCats(){
+  el('catList').innerHTML=allCats().map(c=>{
+    const custom=customCats.includes(c),n=items.filter(i=>i.category===c).length;
+    return '<div class="cat-row">'+tag(c)+'<span class="name">'+esc(c)+' <small>'+n+'件</small></span>'+
+      (custom?'<button type="button" data-editcat="'+esc(c)+'">編集</button><button type="button" class="danger" data-delcat="'+esc(c)+'">削除</button>':'<small>標準</small>')+'</div>';
+  }).join('');
+}
+el('catManage').onclick=()=>{resetCategoryForm();drawCats();el('catDialog').showModal()};
+el('catClose').onclick=()=>el('catDialog').close();
+el('catAdd').onclick=()=>{
+  const name=el('catName').value.trim();
+  if(!name){el('catError').textContent='分類名を入力してください。';return}
+  if(allCats().some(c=>c!==renamingCategory&&c.toLowerCase()===name.toLowerCase())){el('catError').textContent='同じ名前の分類があります。';return}
+  const old=renamingCategory;
+  const filter=el('cat').value,field=el('fCat').value;
+  if(old){
+    if(!customCats.includes(old))return;
+    customCats=customCats.map(c=>c===old?name:c);
+    for(const it of items)if(it.category===old)it.category=name;
+  }else customCats.push(name);
+  savePractice();fillCats();
+  if(old&&filter===old)el('cat').value=name;
+  if(!old||field===old)el('fCat').value=name;
+  resetCategoryForm();drawCats();drawPractice();
+};
+el('catName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('catAdd').click()}};
+el('catList').onclick=e=>{
+  const edit=e.target.closest('[data-editcat]');
+  if(edit){
+    renamingCategory=edit.dataset.editcat;
+    el('catName').value=renamingCategory;
+    el('catAdd').textContent='変更';
+    el('catError').textContent='';
+    el('catName').select();
+    return;
+  }
+  const b=e.target.closest('[data-delcat]');if(!b)return;
+  const name=b.dataset.delcat,n=items.filter(i=>i.category===name).length;
+  askConfirm('分類「'+name+'」を削除しますか？'+(n?'手順'+n+'件には現在の分類名が残ります。':''),()=>{
+    customCats=customCats.filter(c=>c!==name);
+    if(renamingCategory===name)resetCategoryForm();
+    savePractice();fillCats();drawCats();drawPractice();
+  });
+};
+fillCats();
+resetScrambles();
+applyMode();
+</script></html>
