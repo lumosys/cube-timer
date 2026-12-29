@@ -2816,8 +2816,13 @@ button.onclick=()=>{
   ready();begin(performance.now());
 };
 }
+// Prevent the touch-generated click from reaching the screen revealed by reset().
+el('timer').addEventListener('touchstart',e=>{
+  if(run3d&&e.target.closest('#play3dScene'))e.preventDefault();
+},{passive:false});
 el('timer').onpointerdown=e=>{
   if((start==null&&!run3d)||!e.isPrimary||e.button!==0||(run3d&&!e.target.closest('#play3dScene')))return;
+  if(run3d)e.preventDefault();
   stop=e;e.currentTarget.setPointerCapture(e.pointerId);
 };
 el('timer').onpointermove=e=>{if(!run3d&&stop?.pointerId===e.pointerId&&moved(e,stop))reset()};
