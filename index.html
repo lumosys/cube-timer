@@ -267,9 +267,10 @@ main{touch-action:pan-y}
 .direct-corners i:nth-child(3){left:calc(-1 * var(--band));bottom:calc(-1 * var(--band));clip-path:polygon(0 0,var(--band) 0,var(--band) calc(100% - var(--band)),100% calc(100% - var(--band)),100% 100%,0 100%)}
 .direct-corners i:nth-child(4){right:calc(-1 * var(--band));bottom:calc(-1 * var(--band));clip-path:polygon(calc(100% - var(--band)) 0,100% 0,100% 100%,0 100%,0 calc(100% - var(--band)),calc(100% - var(--band)) calc(100% - var(--band)))}
 
-#play3dScene{position:relative;width:100%;height:clamp(260px,46dvh,390px);--size:clamp(100px,min(39vw,25dvh),175px)}
+#play3dScene{position:relative;width:100%;height:clamp(260px,65dvh,550px);--size:clamp(100px,min(39vw,25dvh),175px)}
 #play3dScene{margin-bottom:48px;flex:none}
 #play3dCube{pointer-events:auto}
+.overlay.is-3d:not(.is-3d-ready) #play3dCube{top:min(4dvh,32px)}
 .play3d-tile .region-guide{position:absolute;inset:4%;pointer-events:none}
 #directXYZ{position:absolute;left:50%;transform:translateX(-50%);width:96px;height:48px;z-index:4;display:flex;align-items:center;justify-content:center;touch-action:none;font:700 15px system-ui}
 #directXYZ svg{width:34px;height:34px}
