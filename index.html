@@ -260,6 +260,28 @@ main{touch-action:pan-y}
 #siteMenu a{display:block;color:#a6efbb;background:#20332c;text-decoration:none;padding:14px;border-radius:10px;margin-top:8px}
 #siteMenu a:hover{background:#385745}
 @media(max-width:360px){.topbar,#mode{gap:3px}.topbar button,#mode button{width:41px;min-width:0}}
+.direct-corners{position:absolute;pointer-events:none;z-index:2}
+.direct-corners i{--band:clamp(28px,8vw,44px);position:absolute;width:calc(50% + var(--band));height:calc(50% + var(--band));background:transparent;box-sizing:border-box;pointer-events:auto}
+.direct-corners i:nth-child(1){left:calc(-1 * var(--band));top:calc(-1 * var(--band));clip-path:polygon(0 0,100% 0,100% var(--band),var(--band) var(--band),var(--band) 100%,0 100%)}
+.direct-corners i:nth-child(2){right:calc(-1 * var(--band));top:calc(-1 * var(--band));clip-path:polygon(0 0,100% 0,100% 100%,calc(100% - var(--band)) 100%,calc(100% - var(--band)) var(--band),0 var(--band))}
+.direct-corners i:nth-child(3){left:calc(-1 * var(--band));bottom:calc(-1 * var(--band));clip-path:polygon(0 0,var(--band) 0,var(--band) calc(100% - var(--band)),100% calc(100% - var(--band)),100% 100%,0 100%)}
+.direct-corners i:nth-child(4){right:calc(-1 * var(--band));bottom:calc(-1 * var(--band));clip-path:polygon(calc(100% - var(--band)) 0,100% 0,100% 100%,0 100%,0 calc(100% - var(--band)),calc(100% - var(--band)) calc(100% - var(--band)))}
+
+#play3dScene{position:relative;width:100%;height:clamp(260px,46dvh,390px);--size:clamp(100px,min(39vw,25dvh),175px)}
+#play3dScene{margin-bottom:48px;flex:none}
+#play3dCube{pointer-events:auto}
+.play3d-tile .region-guide{position:absolute;inset:4%;pointer-events:none}
+#directXYZ{position:absolute;left:50%;transform:translateX(-50%);width:96px;height:48px;z-index:4;display:flex;align-items:center;justify-content:center;touch-action:none;font:700 15px system-ui}
+#directXYZ svg{width:34px;height:34px}
+#directXYZ[aria-pressed=true]{background:#a6efbb;color:#10221a}
+#directState{height:1.4em;text-align:center;color:#a6efbb;font-size:13px}
+#directTimer{width:100%;min-height:65px;flex:1;background:#1b3028;touch-action:none;border:0;border-radius:12px;color:#b2c8bb;font:13px system-ui}
+.overlay.is-3d:not(.is-3d-ready){padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.overlay.is-3d:not(.is-3d-ready)::before{flex:0}
+.overlay.is-3d:not(.is-3d-ready) #play3d{flex:1 1 auto;min-height:0}
+#play3d{width:min(100%,420px)}
+#play3dBoard,#play3dHint{display:none!important}
+.overlay.is-3d-ready :is(.direct-corners,#directXYZ,#directTimer,#directState){display:none!important}
 </style>
 <main id="home">
   <header class="topbar">
@@ -327,9 +349,9 @@ main{touch-action:pan-y}
   <small id="timerName"></small><output id="clock">0.00</output>
   <div id="play3d" hidden>
     <button type="button" id="play3dAlg" class="mono alg-text" hidden></button>
-    <div id="play3dScene" aria-label="キューブ。タップで停止、下スワイプでキャンセル"><div id="play3dCube"></div></div>
+    <div id="play3dScene" aria-label="3Dキューブ。面をフリックして回転"><div id="play3dCube"></div><div class="direct-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button id="directXYZ" type="button" aria-label="全体回転。押しながらフリック" aria-pressed="false"></button></div>
     <div id="play3dBoard" aria-label="3D回転キーボード"></div>
-    <small id="play3dHint">キューブをタップで停止・下スワイプでキャンセル</small>
+    <small id="play3dHint"></small><div id="directState" role="status"></div><button type="button" id="directTimer" aria-label="タイマー操作。タップで開始、下スワイプでキャンセル">タップで開始 ／ 下へスワイプでキャンセル</button>
   </div>
 </div></main>
 <dialog id="siteMenu" aria-label="サイトメニュー"><form method="dialog"><header><strong>キューブタイマー</strong><button aria-label="閉じる">×</button></header></form><a target="_blank" rel="noopener" href="manual.html">操作マニュアル</a><a target="_blank" rel="noopener" href="privacy.html">プライバシーポリシー</a><a target="_blank" rel="noopener" href="disclaimer.html">免責事項</a></dialog>
@@ -2818,10 +2840,10 @@ button.onclick=()=>{
 }
 // Prevent the touch-generated click from reaching the screen revealed by reset().
 el('timer').addEventListener('touchstart',e=>{
-  if(run3d&&e.target.closest('#play3dScene'))e.preventDefault();
+  if(run3d&&(e.target.closest('#play3dScene')||e.target.closest('#directTimer')))e.preventDefault();
 },{passive:false});
 el('timer').onpointerdown=e=>{
-  if((start==null&&!run3d)||!e.isPrimary||e.button!==0||(run3d&&!e.target.closest('#play3dScene')))return;
+  if((start==null&&!run3d)||!e.isPrimary||e.button!==0||(run3d&&!e.target.closest('#directTimer')))return;
   if(run3d)e.preventDefault();
   stop=e;e.currentTarget.setPointerCapture(e.pointerId);
 };
@@ -2838,7 +2860,7 @@ el('timer').onpointerup=e=>{
     stop=null;
     if(run3d?.free)reset();
     else if(run3d&&start==null)endInspection(e.timeStamp);
-    else record(at);
+    else if(!run3d)record(at);
   }
 };
 el('timer').onpointercancel=e=>{if(stop?.pointerId===e.pointerId)reset()};
@@ -2857,7 +2879,7 @@ document.addEventListener('keydown',e=>{
   if(e.code!=='Space'||(start==null&&e.target.closest('.topbar button')))return;
   e.preventDefault();
   if(e.repeat||press||!canStart())return;
-  if(start!=null){record(e.timeStamp);return}
+  if(start!=null){if(!run3d)record(e.timeStamp);return}
   spaceDown=e.timeStamp;
   if(use3d)ready(true);
   else delay=setTimeout(ready,350);
@@ -3538,6 +3560,10 @@ const savePractice=()=>{
 };
 const current=()=>items.find(i=>i.id===selectedId);
 /* ---------- モード切替 ---------- */
+const directLayerSymbol=(axis,layer)=>axis===0?(layer===1?'R':layer===-1?'L':'M'):
+  axis===1?(layer===1?'U':layer===-1?'D':'E'):(layer===1?'F':layer===-1?'B':'S');
+const directSymbol=(axis,position,face)=>axis===2&&face===3&&position[2]<=0?'S':directLayerSymbol(axis,position[axis]);
+
 const orientation=['rotateX(90deg)','rotateY(-90deg)','','rotateY(90deg)','rotateY(180deg)','rotateX(-90deg)'];
 function render3d(moves,active=()=>false){
   const state=net(moves),layer=document.createElement('div');
@@ -3545,17 +3571,152 @@ function render3d(moves,active=()=>false){
   layer.className='play3d-layer';
   const tiles=slots.map(({p,c},i)=>{
     const tile=document.createElement('div'),sticker=document.createElement('i');
-    tile.className='play3d-tile';
+    tile.className='play3d-tile';tile.dataset.slot=i;
+    const axes=[0,1,2].filter(axis=>!normals[c][axis]&&!['F','B'].includes(directSymbol(axis,p,c)));
+    if(axes.length){
+      const guide=document.createElement('span');guide.className='region-guide';
+      const colors=['rgba(80,155,255,.32)','rgba(255,100,165,.32)','rgba(230,155,70,.35)'];
+      guide.style.background=axes.length===1?colors[axes[0]]:'linear-gradient(135deg,'+colors[axes[0]]+' 49.5%,'+colors[axes[1]]+' 50.5%)';
+      tile.append(guide);
+    }
     const [x,y,z]=p.map((v,k)=>v*2+normals[c][k]);
     tile.style.transform='translate3d(calc(var(--size) * '+x/6+'),calc(var(--size) * '+(-y/6)+'),calc(var(--size) * '+z/6+')) '+orientation[c];
     sticker.style.backgroundColor=colors[palette?.[state[i]]??state[i]];
-    tile.append(sticker);
+    tile.prepend(sticker);
     if(active(p))layer.append(tile);
     return tile;
   });
   el('play3dCube').replaceChildren(...tiles.filter(tile=>!tile.parentNode),layer);
   return layer;
 }
+const scene=el('play3dScene');
+const xyzToggle=el('directXYZ');
+let controlHeld=false;
+const xyzPointers=new Set();
+function refreshXYZ(){xyzToggle.setAttribute('aria-pressed',String(controlHeld||xyzPointers.size>0))}
+xyzToggle.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();xyzToggle.setPointerCapture(e.pointerId);xyzPointers.add(e.pointerId);refreshXYZ();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])xyzToggle.addEventListener(event,e=>{
+  xyzPointers.delete(e.pointerId);refreshXYZ();
+});
+xyzToggle.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.key==='Control'){controlHeld=true;refreshXYZ()}});
+document.addEventListener('keyup',e=>{if(e.key==='Control'){controlHeld=false;refreshXYZ()}});
+window.addEventListener('blur',()=>{controlHeld=false;xyzPointers.clear();refreshXYZ()});
+function modifiedMove(symbol,prime,mode){
+  if(!mode)return symbol+(prime?"'":'');
+  const info={R:['r','x',false],L:['l','x',true],M:['r','x',true],
+    U:['u','y',false],D:['d','y',true],E:['u','y',true],
+    F:['f','z',false],B:['b','z',true],S:['f','z',false]}[symbol];
+  const flip=mode==='whole'?info[2]:['M','E'].includes(symbol);
+  return (mode==='whole'?info[1]:info[0])+((prime!==flip)?"'":'');
+}
+let gesture=null;
+let tapSequence=null,tapTimer=null,holdTimer=null;
+const inputState=el('directState');
+function clearTaps(){
+  clearTimeout(tapTimer);tapSequence=null;inputState.textContent='';
+}
+function cancelGesture(){
+  clearTimeout(holdTimer);holdTimer=null;gesture=null;
+}
+function moveWithCount(symbol,prime,mode,count){
+  const move=modifiedMove(symbol,prime,mode);
+  return count===1?move+'2':count===2?move+'3':move;
+}
+scene.addEventListener('pointerdown',e=>{
+  const tile=e.target.closest('.play3d-tile');
+  const corner=e.target.closest('.direct-corners i');
+  if((!tile&&!corner)||!run3d||run3d.playing||gesture||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();
+  
+  const held=controlHeld||xyzPointers.size>0||e.ctrlKey;
+  const target=tile?'s'+tile.dataset.slot:'c'+[...corner.parentNode.children].indexOf(corner);
+  if(tapSequence&&tapSequence.target!==target)clearTaps();
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,slot:tile?Number(tile.dataset.slot):null,corner:corner?[...corner.parentNode.children].indexOf(corner):null,mode:held?'whole':null,target,held:false,moving:false};
+  scene.setPointerCapture(e.pointerId);
+});
+scene.addEventListener('pointermove',e=>{
+  if(gesture?.id!==e.pointerId)return;
+  e.stopPropagation();
+  const moved=Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>=15;
+  if(moved&&!gesture.moving){
+    gesture.moving=true;
+    clearTimeout(tapTimer);
+    const pending=gesture;
+    holdTimer=setTimeout(()=>{
+      if(gesture===pending&&!gesture.mode){gesture.held=true;inputState.textContent='2層回し'}
+    },350);
+  }else if(!moved&&gesture.moving){
+    clearTimeout(holdTimer);gesture.moving=false;gesture.held=false;
+  }
+});
+scene.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId){e.stopPropagation();cancelGesture();clearTaps()}});
+scene.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId){cancelGesture();clearTaps()}});
+scene.addEventListener('pointerup',e=>{
+  if(!gesture||gesture.id!==e.pointerId)return;
+  e.stopPropagation();
+  const {x,y,slot,corner,mode,target,held}=gesture;
+  cancelGesture();
+  const dx=e.clientX-x,dy=e.clientY-y,length=Math.hypot(dx,dy);
+  if(length<15){
+    const count=tapSequence?.target===target?(tapSequence.count%2)+1:1;
+    tapSequence={target,count};
+    inputState.textContent=count===1?'次のフリックは180°':'次のフリックは270°';
+    clearTimeout(tapTimer);tapTimer=setTimeout(clearTaps,1500);
+    return;
+  }
+  const count=tapSequence?.target===target?tapSequence.count:0;
+  clearTaps();
+  if(!run3d||run3d.playing)return;
+  // Near a corner, diagonal swipes operate the front or back layer.
+  const diagonal=Math.abs(dx/dy)>=0.5&&Math.abs(dx/dy)<=2;
+  if(corner!==null){
+    if(!diagonal||((corner===0||corner===3)?dx*dy>=0:dx*dy<=0))return;
+    const symbol=corner<2?'B':'F';
+    const positive=dx<0;
+    if(!run3d.free&&start===null&&mode!=='whole')return;
+    run3d.moveAt=performance.now();run3d.pending.push(moveWithCount(symbol,!positive,mode||(held?'wide':null),count));void play3d(run3d);return;
+  }
+  const {p,n,c}=slots[slot],matrix=new DOMMatrixReadOnly(getComputedStyle(el('play3dCube')).transform);
+  let best=null;
+  for(let axis=0;axis<3;axis++){
+    if(n[axis])continue;
+    const layer=p[axis];
+    const symbol=directSymbol(axis,p,c);
+    const sign=({R:1,L:-1,M:-1,U:1,D:-1,E:-1,F:1,B:-1,S:1})[symbol];
+    const a=(axis+1)%3,b=(axis+2)%3;
+    const point=p.map((v,i)=>v+n[i]*0.5);
+    const velocity=[0,0,0];
+    velocity[a]=sign*point[b];velocity[b]=-sign*point[a];
+    const projected=new DOMPoint(velocity[0],-velocity[1],velocity[2],0).matrixTransform(matrix);
+    const norm=Math.hypot(projected.x,projected.y);
+    if(norm<0.01)continue;
+    const score=(dx*projected.x+dy*projected.y)/(length*norm);
+    if(!best||Math.abs(score)>Math.abs(best.score))best={symbol,score};
+  }
+  if(best&&!['F','B'].includes(best.symbol)){if(!run3d.free&&start===null&&mode!=='whole')return;run3d.moveAt=performance.now();run3d.pending.push(moveWithCount(best.symbol,best.score<0,mode||(held?'wide':null),count));void play3d(run3d)}
+});
+
+
+function directReset(){cancelGesture();clearTaps();xyzPointers.clear();controlHeld=false;refreshXYZ()}
+function updateDirectBounds(){
+ if(!run3d||run3d.playing)return;
+ const tiles=[...el('play3dCube').querySelectorAll('.play3d-tile')],rect=scene.getBoundingClientRect();
+ if(!tiles.length||!rect.width)return;
+ const rs=tiles.map(t=>t.getBoundingClientRect());
+ const left=Math.min(...rs.map(r=>r.left)),right=Math.max(...rs.map(r=>r.right));
+ const top=Math.min(...rs.map(r=>r.top)),bottom=Math.max(...rs.map(r=>r.bottom));
+ const region=scene.querySelector('.direct-corners');
+ Object.assign(region.style,{left:(left-rect.left)+'px',top:(top-rect.top)+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
+ const band=Math.min(44,Math.max(28,innerWidth*.08));
+ xyzToggle.style.top=(bottom-rect.top+band)+'px';
+
+}
+
+window.addEventListener('resize',updateDirectBounds);
 let peekAnimation;
 function peek3d(dir){
   const view={
@@ -3579,6 +3740,7 @@ let freeAttack=load(KEY+'-free-attack',false)===true;
 const isUntimed3d=()=>isPractice()?freePractice:freeAttack;
 el('toggle3d').innerHTML=cubeModeIcon+'<svg class="clock-badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="6.5"/><path d="M10 3h4m-2 0v4.5m5 1 2-2M12 11v3l2 1"/></svg>';
 el('toggleFree3d').innerHTML=cubeModeIcon;
+el('directXYZ').innerHTML=keyIcon('xyz')+'<span>xyz</span>';
 for(const title of el('practiceSummary').querySelectorAll('strong'))title.insertAdjacentHTML('afterbegin',cubeModeIcon);
 function sync3dButtons(){
   el('toggleFree3d').hidden=false;
@@ -3611,6 +3773,7 @@ el('toggle3d').onclick=e=>{
   save3dMode();
 };
 function close3dRun(){
+  directReset();
   el('play3dAlg').hidden=true;
   if(run3d){
     run3d.animation?.cancel();
@@ -3630,7 +3793,8 @@ function endInspection(at){
   run3d.penalty=inspectionPenalty(at-run3d.inspectionStart);
   if(!isPractice()&&run3d.penalty==='DNF'){record(at,true);return}
   resetInput();
-  el('play3dHint').textContent='キューブをタップで停止・下スワイプでキャンセル'+
+  el('directTimer').textContent='完成すると自動停止 ／ 下へスワイプでキャンセル';
+  el('play3dHint').textContent='完成すると自動停止・下スワイプでキャンセル'+
     (run3d.penalty?'　'+run3d.penalty:'');
   el('clock').value='0.00';
   startClock(at);
@@ -3662,13 +3826,16 @@ function open3dRun(at){
   render3d(run3d.shown);
   el('play3d').hidden=false;
   el('timer').classList.add('is-3d');
+  requestAnimationFrame(updateDirectBounds);
   if(practice)el('timer').classList.add('is-practice-3d');
   if(free){
     el('clock').hidden=true;
-    el('play3dHint').textContent='キューブをタップで練習を終了';
+    el('directTimer').textContent='タップで練習を終了 ／ 下へスワイプでキャンセル';
+    el('play3dHint').textContent='下の領域をタップで練習を終了';
     return;
   }
-  el('play3dHint').textContent='インスペクション中・キューブをタップまたはSpaceで計測開始';
+  el('directTimer').textContent='タップで計測開始 ／ 下へスワイプでキャンセル';
+  el('play3dHint').textContent='インスペクション中・下の領域またはSpaceで計測開始';
   function inspect(now){
     const elapsed=Math.max(0,now-at);
     if(!practice&&elapsed>=17000){record(now,true);return}
@@ -3698,6 +3865,14 @@ async function play3d(run){
       if(run3d!==run)return;
       run.shown.push(move);
       render3d(run.shown);
+      if(!run.free&&start!==null){
+        const state=net(run.shown);
+        if([0,1,2,3,4,5].every(face=>state.slice(face*9,face*9+9).every(color=>color===state[face*9]))){
+          run.pending.length=0;
+          record(run.moveAt??performance.now());
+          return;
+        }
+      }
     }
   }finally{run.playing=false}
 }
