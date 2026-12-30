@@ -88,6 +88,7 @@ main{touch-action:pan-y}
 .overlay.is-3d output{font-size:clamp(34px,calc(1dvh * 9),76px);line-height:1;font-variant-numeric:tabular-nums}
 .overlay.is-3d #timerName{display:none}
 .overlay.is-3d.is-practice-3d #timerName{display:block;position:static}
+.overlay.is-3d:not(.is-practice-3d) #timerName{display:block;position:static;visibility:hidden;min-height:1lh}
 .overlay.is-3d-ready :is(#play3dBoard,#play3dHint){display:none}
 #play3d{width:min(100%,420px)}
 #play3dScene{--size:clamp(90px,min(46vw,calc(1dvh * 25)),196px);height:calc(var(--size) * 1.38);display:grid;place-items:center;perspective:1100px;touch-action:none}
@@ -139,6 +140,8 @@ main{touch-action:pan-y}
 .alg-text{color:#a6efbb}
 #play3dAlg{width:100%;height:auto;min-height:44px;background:transparent;text-align:center;max-height:calc(1dvh * 18);overflow:auto;touch-action:pan-y;overflow-wrap:anywhere}
 #play3dAlg[aria-expanded=false]{color:#a5bbac;font:14px system-ui}
+.overlay.is-3d.is-practice-3d #play3dAlg:not([hidden]){height:44px;min-height:44px;max-height:44px}
+.overlay.is-3d.direct-free:not(.is-practice-3d) #play3d::before{content:"";display:block;height:44px;flex:none}
 .mono span{display:inline-block;margin-right:.32em}
 .placeholder{color:#a5bbac;padding:1.2em 0;text-align:center;font-size:.9em}
 .ready{width:clamp(78px,24vw,132px);height:clamp(52px,calc(1dvh * 8),78px);align-self:center;background:#a6efbb;color:#12211e;font-weight:750;touch-action:none}
@@ -3793,7 +3796,7 @@ function close3dRun(){
   }
   el('play3d').hidden=true;
   el('clock').hidden=false;
-  el('timer').classList.remove('is-3d','is-practice-3d','is-3d-ready');
+  el('timer').classList.remove('is-3d','is-practice-3d','is-3d-ready','direct-free');
 }
 function inspectionPenalty(elapsed){
   return elapsed>=17000?'DNF':elapsed>=15000?'+2':'';
@@ -3836,6 +3839,7 @@ function open3dRun(at){
   render3d(run3d.shown);
   el('play3d').hidden=false;
   el('timer').classList.add('is-3d');
+  el('timer').classList.toggle('direct-free',free);
   requestAnimationFrame(updateDirectBounds);
   if(practice)el('timer').classList.add('is-practice-3d');
   if(free){
